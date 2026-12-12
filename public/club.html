@@ -49,7 +49,7 @@ a{color:inherit}
 .game-sub{font-size:clamp(17px,2vw,21px);max-width:34em;margin:10px auto 0;color:var(--navy)}
 .stage{position:relative;max-width:1200px;margin:0 auto}
 .scene{position:relative;z-index:2;display:block;width:100%;aspect-ratio:1000/560;max-height:max(320px,calc(100vh - 300px));height:auto}
-@media (max-width:640px){.scene{aspect-ratio:760/560;max-height:none}.game-cta{position:relative;bottom:auto;padding:14px 12px 26px;background:#2160b8}.game-cta small{font-size:14px}}
+@media (max-width:640px){.scene{aspect-ratio:615/465;max-height:none}.game-cta{position:relative;bottom:auto;padding:14px 12px 26px;background:#2160b8}.game-cta small{font-size:14px}}
 .game-cta{position:absolute;left:0;right:0;bottom:clamp(12px,3vw,34px);z-index:4;display:flex;flex-direction:column;align-items:center;gap:8px;padding:0 12px;text-align:center}
 .game{padding-bottom:0}
 .game-cta small{color:#fff;font-weight:600;text-shadow:0 1px 3px rgba(0,0,0,.35)}
@@ -136,6 +136,35 @@ input:focus{border-color:var(--blue);outline:none}
 .privacy h2{font-size:30px;color:var(--navy);margin-bottom:12px}
 footer{background:var(--night);color:#d5e4ff;padding:28px 0 40px;font-size:15px}
 footer a{color:#fff}
+section[id],#card-panel{scroll-margin-top:76px}
+@media (max-width:640px){
+  .bar .wrap{min-height:56px}.brand b{font-size:22px}.brand img{width:28px;height:28px}.back{font-size:16px}
+  .game-head{padding:16px 16px 0}
+  .kicker{font-size:15px;padding:3px 12px}
+  .game h1{font-size:clamp(38px,11.5vw,50px);margin-top:6px}
+  .game-sub{font-size:16px;line-height:1.4;margin-top:6px}
+  .btn{min-height:54px;font-size:20px;padding:0 24px}
+  .game-cta .btn{width:100%;max-width:340px}
+  section.pad{padding:36px 0}
+  .panel{border-radius:22px;padding:20px 16px}
+  .ticket{padding:24px 18px 20px;border-radius:24px}
+  .ticket p{font-size:16px}.ticket .gift span{font-size:15px;padding:8px 10px}
+  .mcard{padding:20px;min-height:0}
+  .mcard h3{font-size:28px}
+  .level{position:static;display:inline-block;margin-bottom:10px;font-size:14px}
+  .mcard .crab{width:140px;right:-24px;bottom:-20px}
+  .mcard .code{font-size:24px}
+  .qr{width:132px;height:132px}
+  .stamps{gap:8px}
+  .orders-row{flex-direction:column;gap:2px;font-size:15px}
+  .card-actions .btn{flex:1 1 100%}
+  .offers{gap:16px;margin-top:22px}
+  .offer{min-height:0;padding:22px 20px 20px;border-radius:22px}
+  .offer h3{font-size:30px}.offer p{font-size:16px}
+  .offer .big{font-size:34px;margin-top:8px}
+  .offer:hover{transform:none}
+  .privacy h2{font-size:26px}
+}
 @media (prefers-reduced-motion:reduce){*,*:before,*:after{animation-duration:.001ms!important;animation-iteration-count:1!important;transition-duration:.001ms!important}}
 </style>
 </head>
@@ -260,10 +289,10 @@ footer a{color:#fff}
           <div class="stamps" id="stamps"></div>
           <p style="margin:0 0 18px;color:#3c4778">Ogni pizza = 1 timbro. Al 5° timbro ti regaliamo una <b>frittura di pesce</b>.</p>
           <div class="cond" style="color:var(--teal);font-size:18px">Verso il grado di Capitano</div>
-          <div style="display:flex;justify-content:space-between;font-weight:600;margin:6px 0"><span id="c-orders">0 ordini</span><span>10 ordini = 10% per sempre</span></div>
+          <div class="orders-row" style="display:flex;justify-content:space-between;font-weight:600;margin:6px 0"><span id="c-orders">0 ordini</span><span>10 ordini = 10% per sempre</span></div>
           <div class="bar-track"><div class="bar-fill" id="c-bar" style="width:0%"></div></div>
           <div class="rewards" id="rewards"></div>
-          <div style="display:flex;flex-wrap:wrap;gap:12px;margin-top:22px">
+          <div class="card-actions" style="display:flex;flex-wrap:wrap;gap:12px;margin-top:22px">
             <button class="btn btn-red" type="button" id="share" style="font-size:19px;min-height:50px">🦀 Invita la ciurma</button>
             <button class="btn btn-white" type="button" id="refresh" style="font-size:19px;min-height:50px">Aggiorna</button>
           </div>
@@ -346,7 +375,7 @@ footer a{color:#fff}
   try { saved = JSON.parse(localStorage.getItem(STORE) || 'null'); } catch (_) {}
 
   /* ---------- the fishing game ---------- */
-  var CLAW = { x: 318, y: 250 }, SPOT = { x: 700, y: 420 };
+  var CLAW = { x: 318, y: 250 }, SPOT = { x: 700, y: 420 }, mobile = false;
   var line = $('line'), net = $('net'), chest = $('chest'), lid = $('lid'), coins = $('coins'),
       glow = $('glow'), netwrap = $('netwrap'), alertG = $('alert'), splashG = $('splash'), bubblesG = $('bubbles');
   var playing = false, won = false;
@@ -456,7 +485,13 @@ footer a{color:#fff}
     $('cast').innerHTML = '<span aria-hidden="true">🎣</span> Pesca ancora';
   }
   var scene = $('scene');
-  function fitScene() { scene.setAttribute('viewBox', window.innerWidth <= 640 ? '40 0 760 560' : '0 0 1000 560'); }
+  function fitScene() {
+    mobile = window.innerWidth <= 640;
+    SPOT.x = mobile ? 575 : 700;
+    scene.setAttribute('viewBox', mobile ? '45 95 615 465' : '0 0 1000 560');
+    glow.setAttribute('cx', SPOT.x);
+    if (!playing) chestAt(won ? 310 : 560, won ? 1.05 : 1);
+  }
   fitScene(); window.addEventListener('resize', fitScene);
   setLine(CLAW.x + 6, CLAW.y + 40, 0);
   $('cast').addEventListener('click', play);
@@ -510,6 +545,7 @@ footer a{color:#fff}
     else if (card.referred && card.orders === 0) r += '<div class="reward" style="background:#e9f7ee"><span style="font-size:28px">🦀</span><span><b>Invito attivo</b><br>Al tuo primo ordine, dolce in omaggio a te e al tuo amico.</span></div>';
     $('rewards').innerHTML = r;
   }
+  function revealCard() { setTimeout(function () { $('card-panel').scrollIntoView({ behavior: reduce ? 'auto' : 'smooth', block: 'start' }); }, 60); }
   function refresh() {
     if (!current || current.demo) return;
     api({ action: 'card', code: current.code }).then(function (d) { if (d.card) { save(d.card, false); showCard(current); } });
@@ -537,12 +573,12 @@ footer a{color:#fff}
     btn.disabled = true; btn.textContent = 'Attivo la tessera…';
     api({ action: 'join', name: name, phone: phone, privacy: true, marketing: f.marketing.checked, ref: /^GR-[A-Z0-9]{6}$/.test(ref) ? ref : '' })
       .then(function (d) {
-        if (d.card) { save(d.card, false); showCard(current); return; }
+        if (d.card) { save(d.card, false); showCard(current); revealCard(); return; }
         if (d.code === 'not_configured' || d.__status === 404 || d.__status === 405 || d.__status === 501) {
           var abc = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789', c = 'GR-';
           for (var i = 0; i < 6; i++) c += abc[Math.floor(Math.random() * abc.length)];
           save({ code: c, name: name, stamps: 1, orders: 0, progress: 1, fritture: 0, dolci: 0, capitano: false, ordersToCapitano: 10, referred: !!ref }, true);
-          showCard(current); return;
+          showCard(current); revealCard(); return;
         }
         show(d.error || 'Non è stato possibile attivare la tessera. Riprova.');
       })

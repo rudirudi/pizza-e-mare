@@ -20,7 +20,7 @@ h1,h2{font-family:'Lilita One','Arial Black',sans-serif;font-style:italic;font-w
 .top h1{font-size:28px}
 .box{background:#fff;color:var(--navy);border-radius:22px;padding:20px;margin-top:16px}
 .cond{font-family:'Barlow Condensed','Arial Narrow',sans-serif;font-weight:700;text-transform:uppercase;letter-spacing:.05em}
-input{font:inherit;font-size:22px;padding:14px 16px;border:2px solid #bfe0ee;border-radius:14px;width:100%;color:var(--navy);text-transform:uppercase;letter-spacing:.06em}
+input{font:inherit;font-size:20px;min-width:0;padding:14px 16px;border:2px solid #bfe0ee;border-radius:14px;width:100%;color:var(--navy);text-transform:uppercase;letter-spacing:.06em}
 .btn{appearance:none;border:0;cursor:pointer;min-height:56px;padding:0 20px;border-radius:16px;font-family:'Barlow Condensed','Arial Narrow',sans-serif;font-weight:700;font-size:22px;text-transform:uppercase;letter-spacing:.04em;width:100%}
 .btn[disabled]{opacity:.45;cursor:default}
 .b-red{background:var(--red);color:#fff}.b-blue{background:var(--blue);color:#fff}.b-teal{background:var(--teal);color:#fff}.b-ghost{background:transparent;color:#fff;border:2px solid #5a6fd0;width:auto;min-height:44px;font-size:17px}
@@ -56,7 +56,7 @@ video{width:100%;border-radius:16px;background:#000;aspect-ratio:1;object-fit:co
       <div class="cond" style="font-size:18px">Trova la tessera</div>
       <video id="video" class="hidden" playsinline muted></video>
       <div class="row"><button class="btn b-red" id="scan" type="button">📷 Scansiona QR</button></div>
-      <form class="row" id="manual"><input id="code" placeholder="GR-XXXXXX" maxlength="9" autocomplete="off"><button class="btn b-blue" type="submit" style="flex:0 0 120px">Cerca</button></form>
+      <form class="row" id="manual"><input id="code" placeholder="GR-XXXXXX" maxlength="9" autocomplete="off"><button class="btn b-blue" type="submit" style="flex:0 0 108px;padding:0 10px;font-size:20px">Cerca</button></form>
       <div class="msg hidden" id="msg" role="status"></div>
     </div>
 

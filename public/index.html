@@ -349,6 +349,22 @@ html.anim .wave path:nth-child(3){animation-duration:9s}
 .cg-waves{position:absolute;left:0;right:0;bottom:-1px;height:clamp(80px,9vw,130px);z-index:1}
 .cg-waves svg{position:absolute;bottom:0;left:0;width:200%;height:100%;animation:cgwave linear infinite}
 @keyframes cgwave{to{transform:translateX(-50%)}}
+@media (max-width:640px){
+.cg-in{padding:28px 18px 96px;gap:6px}
+.cg-art{max-width:250px!important;margin:0 auto -8px!important}
+.cg-art .tag{font-size:17px;padding:7px 12px;top:4%;right:-8px}
+.cg-kick{font-size:14px;padding:4px 12px}
+.cg h2{font-size:clamp(38px,11vw,48px);margin:10px 0 8px}
+.cg-lead{font-size:16px;margin-bottom:16px}
+.cg-offers{gap:8px;margin-bottom:20px}
+.cg-offers li{gap:12px;padding:9px 12px;border-radius:14px}
+.cg-offers .ic{width:40px;height:40px;font-size:22px}
+.cg-offers small{font-size:13px}
+.cg-offers b{font-size:18px;line-height:1.15}
+.cg-cta{width:100%;box-sizing:border-box;justify-content:center;min-height:56px;font-size:22px;padding:0 20px}
+.cg-note{text-align:center;font-size:14px}
+.cg-waves{height:70px}
+}
 @media (prefers-reduced-motion:reduce){.cg *{animation:none!important}}
 </style>
 <span class="cg-bub" style="left:6%;width:18px;height:18px;animation-duration:9s" aria-hidden="true"></span>
