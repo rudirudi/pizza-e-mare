@@ -1,0 +1,184 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Cassa Club del Granchio – Pizza &amp; Mare</title>
+<meta name="robots" content="noindex, nofollow">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<meta name="theme-color" content="#101a5c">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Lilita+One&family=Barlow:wght@400;600&family=Barlow+Condensed:wght@600;700&display=swap">
+<style>
+:root{--navy:#16226b;--blue:#2a35b8;--night:#101a5c;--red:#c93a17;--yel:#ffd23f;--teal:#1aa3b5}
+*{box-sizing:border-box}
+body{margin:0;min-height:100vh;font-family:'Barlow',Arial,sans-serif;background:var(--night);color:#fff}
+h1,h2{font-family:'Lilita One','Arial Black',sans-serif;font-style:italic;font-weight:400;margin:0}
+.wrap{max-width:560px;margin:0 auto;padding:20px 18px 40px}
+.top{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:18px}
+.top h1{font-size:28px}
+.box{background:#fff;color:var(--navy);border-radius:22px;padding:20px;margin-top:16px}
+.cond{font-family:'Barlow Condensed','Arial Narrow',sans-serif;font-weight:700;text-transform:uppercase;letter-spacing:.05em}
+input{font:inherit;font-size:22px;padding:14px 16px;border:2px solid #bfe0ee;border-radius:14px;width:100%;color:var(--navy);text-transform:uppercase;letter-spacing:.06em}
+.btn{appearance:none;border:0;cursor:pointer;min-height:56px;padding:0 20px;border-radius:16px;font-family:'Barlow Condensed','Arial Narrow',sans-serif;font-weight:700;font-size:22px;text-transform:uppercase;letter-spacing:.04em;width:100%}
+.btn[disabled]{opacity:.45;cursor:default}
+.b-red{background:var(--red);color:#fff}.b-blue{background:var(--blue);color:#fff}.b-teal{background:var(--teal);color:#fff}.b-ghost{background:transparent;color:#fff;border:2px solid #5a6fd0;width:auto;min-height:44px;font-size:17px}
+.row{display:flex;gap:10px;margin-top:12px}
+.row > *{flex:1;min-width:0;width:auto}
+video{width:100%;border-radius:16px;background:#000;aspect-ratio:1;object-fit:cover;display:block}
+.msg{border-radius:12px;padding:10px 14px;margin-top:12px;font-weight:600}
+.msg.err{background:#fff0ec;color:#9b2a10}.msg.ok{background:#e9f7ee;color:#1f5c34}
+.stat{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin:14px 0}
+.stat div{background:#f2f7fc;border-radius:14px;padding:10px;text-align:center}
+.stat b{display:block;font-family:'Lilita One','Arial Black',sans-serif;font-size:30px;color:var(--blue)}
+.badge{display:inline-block;background:var(--yel);color:var(--navy);border-radius:999px;padding:3px 12px;margin:4px 4px 0 0}
+.stepper{display:flex;align-items:center;gap:10px;margin-top:10px}
+.stepper button{width:56px;height:56px;border-radius:50%;border:0;background:#e6eefb;color:var(--navy);font-size:30px;cursor:pointer}
+.stepper output{flex:1;text-align:center;font-family:'Lilita One','Arial Black',sans-serif;font-size:40px}
+.hidden{display:none!important}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="top"><h1>Cassa · Club del Granchio</h1><button class="btn b-ghost hidden" id="logout" type="button">Esci</button></div>
+
+  <form class="box" id="login">
+    <div class="cond" style="font-size:18px">Accesso personale</div>
+    <p style="margin:6px 0 12px">Inserisci il PIN del negozio.</p>
+    <input id="pin" type="password" inputmode="numeric" autocomplete="current-password" placeholder="PIN" style="text-transform:none">
+    <div class="row"><button class="btn b-blue" type="submit">Entra</button></div>
+    <div class="msg err hidden" id="login-err" role="alert"></div>
+  </form>
+
+  <div id="app" class="hidden">
+    <div class="box">
+      <div class="cond" style="font-size:18px">Trova la tessera</div>
+      <video id="video" class="hidden" playsinline muted></video>
+      <div class="row"><button class="btn b-red" id="scan" type="button">📷 Scansiona QR</button></div>
+      <form class="row" id="manual"><input id="code" placeholder="GR-XXXXXX" maxlength="9" autocomplete="off"><button class="btn b-blue" type="submit" style="flex:0 0 120px">Cerca</button></form>
+      <div class="msg hidden" id="msg" role="status"></div>
+    </div>
+
+    <div class="box hidden" id="member">
+      <div class="cond" style="color:var(--teal);font-size:16px" id="m-code"></div>
+      <h2 style="font-size:34px;color:var(--navy)" id="m-name"></h2>
+      <div id="m-badges"></div>
+      <div class="stat">
+        <div><b id="m-prog">0/5</b>timbri</div>
+        <div><b id="m-orders">0</b>ordini</div>
+        <div><b id="m-cap">10</b>a Capitano</div>
+      </div>
+      <div class="cond" style="font-size:18px">Nuovo ordine: quante pizze?</div>
+      <div class="stepper"><button type="button" id="minus" aria-label="Meno">−</button><output id="qty">1</output><button type="button" id="plus" aria-label="Più">+</button></div>
+      <div class="row"><button class="btn b-blue" id="order" type="button">Registra ordine</button></div>
+      <div class="row">
+        <button class="btn b-teal" id="frittura" type="button" style="font-size:19px">🍤 Frittura</button>
+        <button class="btn b-red" id="dolce" type="button" style="font-size:19px">🍰 Dolce</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script src="assets/js/jsQR.js" defer></script>
+<script>
+(function () {
+  'use strict';
+  var $ = function (id) { return document.getElementById(id); };
+  var pin = sessionStorage.getItem('pmPin') || '';
+  var code = '', qty = 1, stream = null, scanning = false;
+
+  function api(payload) {
+    payload.action = 'staff'; payload.pin = pin;
+    return fetch('/api/club', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(payload) })
+      .then(function (r) { return r.json().catch(function () { return { error: 'Servizio non disponibile.' }; }).then(function (d) { d.__status = r.status; return d; }); })
+      .catch(function () { return { error: 'Connessione assente.' }; });
+  }
+  function msg(text, ok) { var m = $('msg'); m.textContent = text; m.className = 'msg ' + (ok ? 'ok' : 'err'); }
+  function enter() { $('login').classList.add('hidden'); $('app').classList.remove('hidden'); $('logout').classList.remove('hidden'); }
+
+  $('login').addEventListener('submit', function (e) {
+    e.preventDefault();
+    pin = $('pin').value.trim();
+    api({ op: 'login' }).then(function (d) {
+      if (d.ok) { sessionStorage.setItem('pmPin', pin); enter(); }
+      else { var x = $('login-err'); x.textContent = d.error || 'Accesso non riuscito.'; x.classList.remove('hidden'); }
+    });
+  });
+  $('logout').addEventListener('click', function () { sessionStorage.removeItem('pmPin'); location.reload(); });
+  if (pin) enter();
+
+  function parseCode(text) { var m = String(text || '').toUpperCase().match(/GR-[A-Z0-9]{6}/); return m ? m[0] : null; }
+  function show(card) {
+    code = card.code;
+    $('member').classList.remove('hidden');
+    $('m-code').textContent = card.code;
+    $('m-name').textContent = card.name;
+    var p = Math.max(0, card.progress);
+    $('m-prog').textContent = Math.min(p, 5) + '/5';
+    $('m-orders').textContent = card.orders;
+    $('m-cap').textContent = card.capitano ? '⭐' : card.ordersToCapitano;
+    var b = '';
+    if (card.capitano) b += '<span class="badge cond">⭐ Capitano: applica −10%</span>';
+    if (card.fritture > 0) b += '<span class="badge cond">🍤 Frittura da consegnare ×' + card.fritture + '</span>';
+    if (card.dolci > 0) b += '<span class="badge cond">🍰 Dolce da consegnare ×' + card.dolci + '</span>';
+    if (card.referred && card.orders === 0) b += '<span class="badge cond">🦀 Invitato: al primo ordine dolce a lui e all’amico</span>';
+    $('m-badges').innerHTML = b;
+    $('frittura').disabled = !(card.fritture > 0);
+    $('dolce').disabled = !(card.dolci > 0);
+  }
+  function lookup(c) {
+    var parsed = parseCode(c);
+    if (!parsed) return msg('Codice non valido: deve essere tipo GR-AB12CD.');
+    api({ op: 'lookup', code: parsed }).then(function (d) {
+      if (d.card) { show(d.card); msg('Tessera trovata.', true); }
+      else { if (d.code === 'pin') { sessionStorage.removeItem('pmPin'); location.reload(); } msg(d.error || 'Tessera non trovata.'); }
+    });
+  }
+  $('manual').addEventListener('submit', function (e) { e.preventDefault(); lookup($('code').value); });
+
+  function act(op, extra) {
+    if (!code) return;
+    var payload = { op: op, code: code }; for (var k in extra) payload[k] = extra[k];
+    api(payload).then(function (d) {
+      if (d.card) {
+        show(d.card);
+        msg(op === 'order' ? 'Ordine registrato: +' + extra.pizzas + ' timbri.' : (op === 'frittura' ? 'Frittura consegnata.' : 'Dolce consegnato.'), true);
+        qty = 1; $('qty').textContent = qty;
+      } else msg(d.error || 'Operazione non riuscita.');
+    });
+  }
+  $('minus').addEventListener('click', function () { qty = Math.max(0, qty - 1); $('qty').textContent = qty; });
+  $('plus').addEventListener('click', function () { qty = Math.min(20, qty + 1); $('qty').textContent = qty; });
+  $('order').addEventListener('click', function () { act('order', { pizzas: qty }); });
+  $('frittura').addEventListener('click', function () { act('frittura', {}); });
+  $('dolce').addEventListener('click', function () { act('dolce', {}); });
+
+  // camera scan: BarcodeDetector when available, jsQR otherwise
+  function stop() { scanning = false; if (stream) stream.getTracks().forEach(function (t) { t.stop(); }); stream = null; $('video').classList.add('hidden'); $('scan').textContent = '📷 Scansiona QR'; }
+  $('scan').addEventListener('click', function () {
+    if (scanning) return stop();
+    if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) return msg('Fotocamera non disponibile: scrivi il codice a mano.');
+    navigator.mediaDevices.getUserMedia({ video: { facingMode: 'environment' } }).then(function (s) {
+      stream = s; scanning = true;
+      var v = $('video'); v.srcObject = s; v.classList.remove('hidden'); v.play(); $('scan').textContent = 'Ferma fotocamera';
+      var detector = ('BarcodeDetector' in window) ? new window.BarcodeDetector({ formats: ['qr_code'] }) : null;
+      var canvas = document.createElement('canvas'), ctx = canvas.getContext('2d', { willReadFrequently: true });
+      (function tick() {
+        if (!scanning) return;
+        if (v.readyState < 2) return requestAnimationFrame(tick);
+        var found = function (text) { var c = parseCode(text); if (c) { stop(); $('code').value = c; lookup(c); return true; } return false; };
+        if (detector) {
+          detector.detect(v).then(function (codes) { if (!(codes[0] && found(codes[0].rawValue))) requestAnimationFrame(tick); }).catch(function () { requestAnimationFrame(tick); });
+        } else if (window.jsQR) {
+          canvas.width = v.videoWidth; canvas.height = v.videoHeight; ctx.drawImage(v, 0, 0);
+          var r = window.jsQR(ctx.getImageData(0, 0, canvas.width, canvas.height).data, canvas.width, canvas.height);
+          if (!(r && found(r.data))) setTimeout(tick, 120);
+        } else setTimeout(tick, 300);
+      })();
+    }).catch(function () { msg('Permesso fotocamera negato: scrivi il codice a mano.'); });
+  });
+})();
+</script>
+</body>
+</html>

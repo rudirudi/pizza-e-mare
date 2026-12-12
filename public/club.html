@@ -1,0 +1,565 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Club del Granchio – Pizza &amp; Mare Terni</title>
+<meta name="description" content="Lancia la rete con il granchio di Pizza & Mare e attiva la tua tessera: frittura di pesce in omaggio dopo 5 pizze, 10% per i clienti Capitano e un dolce per te e i tuoi amici.">
+<link rel="canonical" href="https://pizza-e-mare.vercel.app/club.html">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<meta property="og:title" content="Club del Granchio – Pizza & Mare">
+<meta property="og:description" content="Lancia la rete e pesca il tuo premio: ogni pescata vince.">
+<meta property="og:image" content="https://pizza-e-mare.vercel.app/assets/club-granchio.webp">
+<meta name="theme-color" content="#1b2f9e">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Lilita+One&family=Barlow:wght@400;600&family=Barlow+Condensed:wght@600;700&display=swap">
+<link rel="preload" as="image" href="assets/club-granchio.webp" type="image/webp">
+<style>
+:root{--navy:#16226b;--blue:#2a35b8;--deep:#1b2f9e;--night:#101a5c;--sky:#cdeaf3;--light:#9fd3ea;--red:#c93a17;--yel:#ffd23f;--teal:#1aa3b5;--cream:#fff8ea}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;font-family:'Barlow','Helvetica Neue',Arial,sans-serif;color:var(--navy);background:var(--cream);-webkit-font-smoothing:antialiased}
+h1,h2,h3{font-family:'Lilita One','Arial Black',sans-serif;font-style:italic;font-weight:400;margin:0;line-height:1.02}
+a{color:inherit}
+.wrap{max-width:1240px;margin:0 auto;padding:0 clamp(18px,4vw,48px)}
+.cond{font-family:'Barlow Condensed','Arial Narrow',sans-serif;font-weight:700;text-transform:uppercase;letter-spacing:.05em}
+.btn{appearance:none;border:0;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;gap:10px;min-height:56px;padding:0 30px;border-radius:999px;font-family:'Barlow Condensed','Arial Narrow',sans-serif;font-weight:700;font-size:22px;letter-spacing:.04em;text-transform:uppercase;text-decoration:none;transition:transform .15s,box-shadow .15s,background .15s}
+.btn:active{transform:translateY(2px) scale(.98)}
+.btn-red{background:var(--red);color:#fff;box-shadow:0 6px 0 #8f2810,0 14px 30px rgba(201,58,23,.35)}
+.btn-red:hover{background:#dd4420}
+.btn-white{background:#fff;color:var(--blue);box-shadow:0 6px 0 #9fb2e8}
+.btn[disabled]{opacity:.6;cursor:default}
+:focus-visible{outline:3px solid var(--yel);outline-offset:3px}
+
+/* header */
+.bar{position:sticky;top:0;z-index:30;background:#fff;border-bottom:3px solid var(--light)}
+.bar .wrap{display:flex;align-items:center;justify-content:space-between;gap:16px;min-height:64px}
+.brand{display:flex;align-items:center;gap:10px;text-decoration:none}
+.brand b{font-family:'Lilita One','Arial Black',sans-serif;font-style:italic;font-weight:400;font-size:26px;color:var(--blue)}
+.brand b i{color:var(--teal);font-style:italic}
+.back{font-family:'Barlow Condensed','Arial Narrow',sans-serif;font-weight:700;text-transform:uppercase;letter-spacing:.04em;text-decoration:none;color:var(--navy);font-size:18px}
+
+/* game */
+.game{position:relative;background:linear-gradient(#7cc8ea,#cdeaf3 55%,#bfe6f5);overflow:hidden}
+.game-head{position:relative;z-index:3;text-align:center;padding:clamp(22px,4vw,44px) 18px 0}
+.kicker{display:inline-block;background:var(--yel);color:var(--navy);border-radius:999px;padding:4px 16px;font-size:17px}
+.game h1{font-size:clamp(44px,8vw,96px);color:var(--blue);text-shadow:0 4px 0 #fff,0 8px 0 rgba(22,34,107,.18);margin-top:10px}
+.game h1 em{color:var(--red);font-style:italic}
+.game-sub{font-size:clamp(17px,2vw,21px);max-width:34em;margin:10px auto 0;color:var(--navy)}
+.stage{position:relative;max-width:1200px;margin:0 auto}
+.scene{position:relative;z-index:2;display:block;width:100%;aspect-ratio:1000/560;max-height:max(320px,calc(100vh - 300px));height:auto}
+@media (max-width:640px){.scene{aspect-ratio:760/560;max-height:none}.game-cta{position:relative;bottom:auto;padding:14px 12px 26px;background:#2160b8}.game-cta small{font-size:14px}}
+.game-cta{position:absolute;left:0;right:0;bottom:clamp(12px,3vw,34px);z-index:4;display:flex;flex-direction:column;align-items:center;gap:8px;padding:0 12px;text-align:center}
+.game{padding-bottom:0}
+.game-cta small{color:#fff;font-weight:600;text-shadow:0 1px 3px rgba(0,0,0,.35)}
+.pulse{animation:pulse 1.6s ease-in-out infinite}
+@keyframes pulse{0%,100%{transform:scale(1)}50%{transform:scale(1.06)}}
+.wave{animation:wave linear infinite}
+@keyframes wave{from{transform:translateX(0)}to{transform:translateX(-500px)}}
+.bob{animation:bob 2.6s ease-in-out infinite;transform-box:fill-box;transform-origin:50% 100%}
+@keyframes bob{0%,100%{transform:translateY(0) rotate(-1.5deg)}50%{transform:translateY(-8px) rotate(1.5deg)}}
+.cloud{animation:cloud linear infinite}
+@keyframes cloud{from{transform:translateX(-260px)}to{transform:translateX(1260px)}}
+.sunrays{animation:spin 30s linear infinite;transform-origin:880px 90px}
+@keyframes spin{to{transform:rotate(360deg)}}
+
+/* prize ticket */
+.prize{position:fixed;inset:0;z-index:60;background:rgba(16,26,92,.45);display:flex;align-items:center;justify-content:center;padding:18px;pointer-events:none;opacity:0;transition:opacity .3s}
+.prize.show{opacity:1;pointer-events:auto}
+.ticket{position:relative;width:min(560px,100%);background:#fff;border-radius:28px;padding:30px 26px 26px;text-align:center;box-shadow:0 30px 80px rgba(16,26,92,.45);transform:scale(.4) rotate(-8deg);transition:transform .55s cubic-bezier(.2,1.6,.4,1)}
+.prize.show .ticket{transform:scale(1) rotate(0)}
+.ticket:before,.ticket:after{content:"";position:absolute;top:50%;width:34px;height:34px;border-radius:50%;background:#5d7fc4;transform:translateY(-50%)}
+.ticket:before{left:-17px}.ticket:after{right:-17px}
+.ticket .cond{color:var(--teal);font-size:18px}
+.ticket h2{font-size:clamp(34px,6vw,52px);color:var(--red);margin:6px 0 8px}
+.ticket p{margin:0 0 18px;font-size:18px}
+.ticket .gift{display:flex;gap:12px;justify-content:center;flex-wrap:wrap;margin:0 0 20px}
+.ticket .gift span{background:#eef6fb;border:2px dashed var(--light);border-radius:16px;padding:10px 14px;font-weight:600}
+.confetti{position:fixed;inset:0;z-index:70;pointer-events:none;overflow:hidden}
+.confetti i{position:absolute;top:-20px;width:12px;height:18px;border-radius:3px;animation:fall linear forwards}
+@keyframes fall{to{transform:translate3d(var(--dx),110vh,0) rotate(var(--r))}}
+
+/* sections */
+section.pad{padding:clamp(48px,7vw,96px) 0}
+.panel{background:#fff;border-radius:28px;box-shadow:0 18px 50px rgba(22,34,107,.12);padding:clamp(22px,4vw,40px)}
+.hidden{display:none!important}
+.form-grid{display:grid;gap:16px;max-width:560px;margin:22px auto 0}
+label.f{display:flex;flex-direction:column;gap:6px;font-family:'Barlow Condensed','Arial Narrow',sans-serif;font-weight:700;font-size:18px;text-transform:uppercase;letter-spacing:.04em}
+input[type=text],input[type=tel],input[type=password]{font:inherit;font-family:'Barlow',Arial,sans-serif;font-size:19px;text-transform:none;letter-spacing:0;font-weight:400;padding:14px 16px;border:2px solid #bfe0ee;border-radius:14px;color:var(--navy);background:#fbfdff;width:100%}
+input:focus{border-color:var(--blue);outline:none}
+.check{display:flex;gap:12px;align-items:flex-start;font-size:16px;line-height:1.4;cursor:pointer}
+.check input{width:24px;height:24px;flex:none;margin:0;accent-color:var(--blue)}
+.err{background:#fff0ec;color:#9b2a10;border-radius:12px;padding:10px 14px;font-weight:600}
+.note{background:#fff7d6;color:#6a5200;border-radius:12px;padding:10px 14px;font-size:15px}
+.invite{display:flex;gap:12px;align-items:center;background:#e9f7ee;color:#1f5c34;border-radius:16px;padding:12px 16px;font-weight:600;max-width:560px;margin:18px auto 0}
+
+/* card */
+.card-wrap{display:grid;gap:clamp(20px,3vw,36px);grid-template-columns:repeat(auto-fit,minmax(min(100%,420px),1fr));align-items:start}
+.mcard{position:relative;overflow:hidden;border-radius:28px;padding:26px;color:#fff;background:radial-gradient(120% 90% at 100% 0%,#3d55d8 0%,var(--deep) 45%,var(--night) 100%);box-shadow:0 24px 60px rgba(16,26,92,.4);min-height:300px}
+.mcard .crab{position:absolute;right:-30px;bottom:-26px;width:190px;opacity:.95;transform:rotate(-8deg)}
+.mcard h3{font-size:32px;color:#fff}
+.mcard .cond{color:#a9ecf5;font-size:16px}
+.mcard .who{font-size:24px;font-weight:600;margin:14px 0 2px}
+.mcard .code{font-family:'Barlow Condensed','Arial Narrow',sans-serif;font-weight:700;font-size:28px;letter-spacing:.12em;color:var(--yel)}
+.qr{background:#fff;border-radius:16px;padding:10px;width:150px;height:150px;margin-top:16px;position:relative;z-index:1}
+.qr svg{width:100%;height:100%;display:block}
+.level{position:absolute;top:22px;right:22px;background:var(--yel);color:var(--navy);border-radius:999px;padding:4px 14px;font-family:'Barlow Condensed','Arial Narrow',sans-serif;font-weight:700;text-transform:uppercase;letter-spacing:.05em;font-size:16px}
+.stamps{display:grid;grid-template-columns:repeat(5,1fr);gap:10px;margin:16px 0 10px}
+.stamp{aspect-ratio:1;border-radius:50%;border:3px dashed #bfe0ee;display:flex;align-items:center;justify-content:center;background:#f6fbfe;transition:transform .3s}
+.stamp svg{width:70%;height:70%;opacity:.18}
+.stamp.on{border:3px solid var(--red);background:#fff1ea;animation:stampin .45s cubic-bezier(.2,1.6,.4,1) both}
+.stamp.on svg{opacity:1}
+.stamp.gift{border-color:var(--teal);background:#e6f8fb}
+@keyframes stampin{from{transform:scale(.3) rotate(-25deg)}to{transform:scale(1) rotate(0)}}
+.bar-track{height:14px;border-radius:999px;background:#e6eefb;overflow:hidden}
+.bar-fill{height:100%;background:linear-gradient(90deg,var(--teal),var(--blue));border-radius:999px;transition:width .8s}
+.rewards{display:flex;flex-direction:column;gap:10px;margin-top:18px}
+.reward{display:flex;align-items:center;gap:12px;border-radius:16px;padding:12px 14px;background:#fff7d6;font-weight:600}
+.reward b{font-family:'Barlow Condensed','Arial Narrow',sans-serif;font-size:22px;text-transform:uppercase;letter-spacing:.03em}
+
+/* offers */
+.offers{display:grid;gap:22px;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));margin-top:30px}
+.offer{position:relative;border-radius:26px;padding:26px 24px 24px;color:#fff;overflow:hidden;transition:transform .25s;min-height:290px;display:flex;flex-direction:column;gap:10px}
+.offer:hover{transform:translateY(-6px) rotate(-.6deg)}
+.offer .tag{align-self:flex-start;background:rgba(255,255,255,.18);border:2px solid rgba(255,255,255,.4);border-radius:999px;padding:3px 14px;font-size:15px}
+.offer h3{font-size:34px}
+.offer p{margin:0;font-size:17px;line-height:1.4;color:rgba(255,255,255,.92)}
+.offer .big{font-family:'Lilita One','Arial Black',sans-serif;font-style:italic;font-size:46px;color:var(--yel);line-height:1;margin-top:auto}
+.offer .ico{position:absolute;right:-8px;top:-8px;width:120px;height:120px;opacity:.22}
+.o1{background:linear-gradient(150deg,#1aa3b5,#13748a)}
+.o2{background:linear-gradient(150deg,#2a35b8,#16226b)}
+.o3{background:linear-gradient(150deg,#e2572f,#a92e10)}
+.rules{margin-top:26px;font-size:15px;line-height:1.55;color:#3c4778}
+.rules summary{cursor:pointer;font-family:'Barlow Condensed','Arial Narrow',sans-serif;font-weight:700;text-transform:uppercase;letter-spacing:.04em;font-size:19px;color:var(--navy)}
+.privacy{font-size:15px;line-height:1.6;color:#3c4778}
+.privacy h2{font-size:30px;color:var(--navy);margin-bottom:12px}
+footer{background:var(--night);color:#d5e4ff;padding:28px 0 40px;font-size:15px}
+footer a{color:#fff}
+@media (prefers-reduced-motion:reduce){*,*:before,*:after{animation-duration:.001ms!important;animation-iteration-count:1!important;transition-duration:.001ms!important}}
+</style>
+</head>
+<body>
+<header class="bar"><div class="wrap">
+  <a class="brand" href="./" aria-label="Pizza & Mare, torna alla home"><img src="favicon.svg" alt="" width="34" height="34"><b>Pizza <i>&amp;</i> Mare</b></a>
+  <a class="back" href="./#menu">← Il menù</a>
+</div></header>
+
+<main>
+<section class="game" id="gioco" aria-labelledby="game-title">
+  <div class="game-head">
+    <span class="kicker cond">Club del Granchio</span>
+    <h1 id="game-title">La pesca <em>del granchio</em></h1>
+    <p class="game-sub">Lancia la rete e tira su il tesoro: <b>ogni pescata vince</b>. Il premio è la tua tessera fedeltà, con il primo timbro già in regalo.</p>
+  </div>
+
+  <div class="stage">
+  <svg class="scene" id="scene" viewBox="0 0 1000 560" preserveAspectRatio="xMinYMid slice" role="img" aria-label="Il granchio di Pizza & Mare su un pontile, pronto a lanciare la rete in mare">
+    <defs>
+      <linearGradient id="sea" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#3aa7d6"/><stop offset="1" stop-color="#1b2f9e"/></linearGradient>
+      <linearGradient id="wood" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#b9783f"/><stop offset="1" stop-color="#7a4a22"/></linearGradient>
+      <radialGradient id="glow"><stop offset="0" stop-color="#fff6b0" stop-opacity="1"/><stop offset=".5" stop-color="#ffd23f" stop-opacity=".55"/><stop offset="1" stop-color="#ffd23f" stop-opacity="0"/></radialGradient>
+      <pattern id="mesh" width="16" height="16" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><path d="M0 0H16M0 0V16" stroke="#f3e7c9" stroke-width="2.4"/></pattern>
+    </defs>
+    <!-- sun and clouds -->
+    <g class="sunrays" opacity=".35"><path d="M880 90 L1000 60 L1000 120Z M880 90 L960 -10 L1010 30Z M880 90 L860 -20 L910 -20Z M880 90 L760 0 L800 -20Z M880 90 L740 110 L750 60Z M880 90 L790 200 L760 170Z M880 90 L900 220 L850 220Z M880 90 L1000 210 L970 240Z" fill="#fff6c8"/></g>
+    <circle cx="880" cy="90" r="52" fill="#ffe27a"/><circle cx="880" cy="90" r="40" fill="#ffd23f"/>
+    <g class="cloud" style="animation-duration:46s"><g fill="#fff" opacity=".9"><ellipse cx="0" cy="70" rx="70" ry="26"/><ellipse cx="40" cy="56" rx="46" ry="30"/><ellipse cx="-40" cy="62" rx="36" ry="22"/></g></g>
+    <g class="cloud" style="animation-duration:70s;animation-delay:-30s"><g fill="#fff" opacity=".75"><ellipse cx="0" cy="140" rx="60" ry="20"/><ellipse cx="30" cy="128" rx="38" ry="24"/></g></g>
+    <!-- far sea -->
+    <rect x="0" y="300" width="1000" height="260" fill="url(#sea)"/>
+    <g class="wave" style="animation-duration:9s"><path d="M0 300 Q62 288 125 300 T250 300 T375 300 T500 300 T625 300 T750 300 T875 300 T1000 300 T1125 300 T1250 300 T1375 300 T1500 300 V330 H0Z" fill="#64c0e6"/></g>
+    <g class="wave" style="animation-duration:6s;animation-direction:reverse"><path d="M0 335 Q62 322 125 335 T250 335 T375 335 T500 335 T625 335 T750 335 T875 335 T1000 335 T1125 335 T1250 335 T1375 335 T1500 335 V360 H0Z" fill="#3aa7d6" opacity=".8"/></g>
+    <!-- glow + chest (rises out of the water) -->
+    <circle id="glow" cx="700" cy="380" r="0" fill="url(#glow)"/>
+    <g id="chest" transform="translate(700 560)">
+      <g id="chestbody">
+        <rect x="-70" y="-40" width="140" height="80" rx="10" fill="#8a5426" stroke="#5a3414" stroke-width="5"/>
+        <rect x="-70" y="-6" width="140" height="12" fill="#e2a53a"/>
+        <rect x="-50" y="-40" width="14" height="80" fill="#e2a53a"/><rect x="36" y="-40" width="14" height="80" fill="#e2a53a"/>
+        <rect x="-12" y="-14" width="24" height="26" rx="5" fill="#ffd23f" stroke="#a26b12" stroke-width="3"/>
+      </g>
+      <g id="coins" opacity="0">
+        <circle cx="-30" cy="-42" r="14" fill="#ffd23f" stroke="#c48a10" stroke-width="3"/><circle cx="2" cy="-48" r="15" fill="#ffe27a" stroke="#c48a10" stroke-width="3"/><circle cx="32" cy="-42" r="13" fill="#ffd23f" stroke="#c48a10" stroke-width="3"/>
+        <text x="0" y="-40" text-anchor="middle" font-family="Lilita One, Arial Black" font-size="20" fill="#16226b">1</text>
+      </g>
+      <g id="lid" transform="translate(-70 -40)">
+        <path d="M0 0 Q70 -58 140 0 Z" fill="#9b5f2b" stroke="#5a3414" stroke-width="5"/>
+        <path d="M20 -16 L20 0 M120 -16 L120 0" stroke="#e2a53a" stroke-width="12"/>
+      </g>
+      <rect x="-90" y="-70" width="180" height="140" fill="url(#mesh)" id="netwrap" opacity="0" rx="40"/>
+    </g>
+    <!-- near sea covers the chest when underwater -->
+    <g class="wave" style="animation-duration:4.5s"><path d="M0 405 Q62 390 125 405 T250 405 T375 405 T500 405 T625 405 T750 405 T875 405 T1000 405 T1125 405 T1250 405 T1375 405 T1500 405 V560 H0Z" fill="#2a8fd0"/></g>
+    <g class="wave" style="animation-duration:3.4s;animation-direction:reverse"><path d="M0 450 Q62 436 125 450 T250 450 T375 450 T500 450 T625 450 T750 450 T875 450 T1000 450 T1125 450 T1250 450 T1375 450 T1500 450 V560 H0Z" fill="#2160b8"/></g>
+    <g id="splash"></g>
+    <g id="bubbles"></g>
+    <!-- pier -->
+    <g>
+      <rect x="-10" y="372" width="400" height="26" rx="4" fill="url(#wood)"/>
+      <g stroke="#6b3f1c" stroke-width="3" opacity=".6"><path d="M60 372v26M130 372v26M200 372v26M270 372v26M340 372v26"/></g>
+      <rect x="40" y="396" width="22" height="170" fill="#7a4a22"/><rect x="230" y="396" width="22" height="170" fill="#7a4a22"/><rect x="350" y="396" width="22" height="170" fill="#7a4a22"/>
+    </g>
+    <!-- line and net -->
+    <path id="line" d="" fill="none" stroke="#f7f1e1" stroke-width="3" stroke-linecap="round"/>
+    <g id="net" opacity="0"><circle r="34" fill="url(#mesh)" stroke="#f3e7c9" stroke-width="5"/><circle r="34" fill="none" stroke="#c9a96a" stroke-width="2"/></g>
+    <!-- crab -->
+    <g id="crabg" class="bob"><image href="assets/club-granchio.webp" x="60" y="150" width="300" height="295" preserveAspectRatio="xMidYMid meet"/></g>
+    <g id="alert" opacity="0" transform="translate(300 150)"><circle r="30" fill="#c93a17" stroke="#fff" stroke-width="5"/><text y="13" text-anchor="middle" font-family="Lilita One, Arial Black" font-size="40" fill="#fff">!</text></g>
+  </svg>
+
+  <div class="game-cta">
+    <button class="btn btn-red pulse" id="cast" type="button"><span aria-hidden="true">🎣</span> Lancia la rete</button>
+    <small id="cast-hint">Premio sicuro · gratis · nessun acquisto richiesto per giocare</small>
+  </div>
+  </div>
+
+  <div class="confetti" id="confetti" aria-hidden="true"></div>
+  <div class="prize" id="prize" role="dialog" aria-modal="true" aria-labelledby="prize-title">
+    <div class="ticket">
+      <div class="cond">Che pescata!</div>
+      <h2 id="prize-title">Hai pescato il tesoro!</h2>
+      <p>Dentro c’è la tua <b>tessera del Club del Granchio</b>:</p>
+      <div class="gift"><span>🍕 1° timbro in regalo</span><span>🍤 Frittura di pesce a 5 timbri</span></div>
+      <button class="btn btn-red" id="claim" type="button">Salva il premio</button>
+    </div>
+  </div>
+</section>
+
+<section class="pad" id="iscriviti">
+  <div class="wrap">
+    <div class="panel hidden" id="join-panel">
+      <h2 style="text-align:center;font-size:clamp(34px,5vw,52px);color:var(--blue)">Salva il tuo premio</h2>
+      <p style="text-align:center;margin:8px auto 0;max-width:34em;font-size:18px">Bastano nome e cellulare: la tessera resta su questo telefono e la mostri in cassa a ogni ordine.</p>
+      <div class="invite hidden" id="invite"><span aria-hidden="true" style="font-size:28px">🦀</span><span>Ti ha invitato un amico! Al tuo primo ordine <b>un dolce in omaggio a te e a lui</b>.</span></div>
+      <form class="form-grid" id="join-form" novalidate>
+        <label class="f">Nome<input type="text" name="name" autocomplete="given-name" maxlength="60" required placeholder="Es. Giulia"></label>
+        <label class="f">Cellulare<input type="tel" name="phone" autocomplete="tel" inputmode="tel" required placeholder="Es. 333 123 4567"></label>
+        <label class="check"><input type="checkbox" name="privacy" required><span>Ho letto l’<a href="#privacy">informativa privacy</a> e voglio la tessera del Club. <b>(obbligatorio)</b></span></label>
+        <label class="check"><input type="checkbox" name="marketing"><span>Voglio ricevere su WhatsApp o SMS le offerte del Club e gli auguri di compleanno. (facoltativo, revocabile quando vuoi)</span></label>
+        <div class="err hidden" id="join-err" role="alert"></div>
+        <button class="btn btn-red" type="submit" id="join-btn">Attiva la tessera</button>
+      </form>
+    </div>
+
+    <div class="hidden" id="card-panel">
+      <div class="note hidden" id="demo-note" style="margin-bottom:18px">Anteprima: il Club non è ancora collegato al database, quindi questa tessera è salvata solo su questo telefono e non vale in cassa.</div>
+      <div class="card-wrap">
+        <div class="mcard" id="mcard">
+          <span class="level" id="level">Nuovo a bordo</span>
+          <div class="cond">Club del Granchio</div>
+          <h3>La tua tessera</h3>
+          <div class="who" id="c-name">—</div>
+          <div class="code" id="c-code">GR-······</div>
+          <div class="qr" id="c-qr" aria-label="Codice QR della tessera"></div>
+          <img class="crab" src="assets/club-granchio.webp" alt="" width="190" height="187">
+        </div>
+        <div class="panel">
+          <div class="cond" style="color:var(--teal);font-size:18px">Tessera timbri</div>
+          <h3 style="font-size:30px;color:var(--navy);margin-top:4px" id="c-title">Ancora 4 pizze alla frittura!</h3>
+          <div class="stamps" id="stamps"></div>
+          <p style="margin:0 0 18px;color:#3c4778">Ogni pizza = 1 timbro. Al 5° timbro ti regaliamo una <b>frittura di pesce</b>.</p>
+          <div class="cond" style="color:var(--teal);font-size:18px">Verso il grado di Capitano</div>
+          <div style="display:flex;justify-content:space-between;font-weight:600;margin:6px 0"><span id="c-orders">0 ordini</span><span>10 ordini = 10% per sempre</span></div>
+          <div class="bar-track"><div class="bar-fill" id="c-bar" style="width:0%"></div></div>
+          <div class="rewards" id="rewards"></div>
+          <div style="display:flex;flex-wrap:wrap;gap:12px;margin-top:22px">
+            <button class="btn btn-red" type="button" id="share" style="font-size:19px;min-height:50px">🦀 Invita la ciurma</button>
+            <button class="btn btn-white" type="button" id="refresh" style="font-size:19px;min-height:50px">Aggiorna</button>
+          </div>
+          <p style="font-size:14px;color:#5a648f;margin:12px 0 0">Mostra il QR in cassa a ogni ordine. Per ritrovare la tessera su un altro telefono, apri il link che ricevi o chiedi al personale.</p>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="pad" id="offerte-club" style="background:#fff">
+  <div class="wrap">
+    <div style="text-align:center">
+      <span class="kicker cond">Tre offerte, tre tipi di clienti</span>
+      <h2 style="font-size:clamp(40px,6vw,68px);color:var(--blue);margin-top:10px">Le offerte del Club</h2>
+    </div>
+    <div class="offers">
+      <article class="offer o1">
+        <svg class="ico" viewBox="0 0 100 100" aria-hidden="true"><path d="M20 70 Q50 10 80 70Z" fill="#fff"/><circle cx="50" cy="75" r="14" fill="#fff"/></svg>
+        <span class="tag cond">Nuovi clienti</span>
+        <h3>Benvenuto a bordo</h3>
+        <p>Iscriviti con la pesca del granchio: il primo timbro te lo regaliamo noi. Dopo 5 pizze la frittura di pesce è offerta dalla casa.</p>
+        <div class="big">Frittura di pesce<br>in omaggio</div>
+      </article>
+      <article class="offer o2">
+        <svg class="ico" viewBox="0 0 100 100" aria-hidden="true"><path d="M50 8 L61 38 L94 38 L67 57 L78 90 L50 70 L22 90 L33 57 L6 38 L39 38Z" fill="#fff"/></svg>
+        <span class="tag cond">Clienti di casa</span>
+        <h3>Grado Capitano</h3>
+        <p>Al 10° ordine con la tessera diventi Capitano: da lì in poi hai lo sconto su ogni ordine, per sempre.</p>
+        <div class="big">−10% su ogni ordine</div>
+      </article>
+      <article class="offer o3">
+        <svg class="ico" viewBox="0 0 100 100" aria-hidden="true"><circle cx="35" cy="35" r="16" fill="#fff"/><circle cx="68" cy="40" r="13" fill="#fff"/><path d="M8 88 Q35 50 62 88Z M48 88 Q68 58 92 88Z" fill="#fff"/></svg>
+        <span class="tag cond">Porta un amico</span>
+        <h3>Chiama la ciurma</h3>
+        <p>Condividi il tuo link: quando il tuo amico fa il primo ordine con la sua tessera, il dolce è offerto a tutti e due.</p>
+        <div class="big">Dolce in omaggio<br>per due</div>
+      </article>
+    </div>
+    <details class="rules">
+      <summary>Regolamento in breve</summary>
+      <ul>
+        <li>La pesca del granchio è gratuita e ha sempre lo stesso esito: tutti ricevono la tessera con il primo timbro in regalo. Non è un concorso a premi.</li>
+        <li>Una tessera per numero di cellulare. Un timbro per ogni pizza acquistata, registrato in cassa mostrando il QR della tessera.</li>
+        <li>La frittura di pesce omaggio si ritira a ogni 5 timbri, insieme a un ordine. Il dolce “ciurma” scatta al primo ordine dell’amico invitato.</li>
+        <li>Lo sconto Capitano del 10% vale dal 10° ordine registrato sulla tessera, per gli ordini pagati in negozio. Non è cumulabile con altre offerte.</li>
+        <li>I premi non sono convertibili in denaro. Pizza &amp; Mare può aggiornare il programma avvisando gli iscritti.</li>
+      </ul>
+    </details>
+  </div>
+</section>
+
+<section class="pad" id="privacy">
+  <div class="wrap privacy">
+    <h2>Informativa privacy del Club</h2>
+    <p><b>Titolare:</b> Pizza &amp; Mare, Via Antonelli 2B, 05100 Terni – tel. e WhatsApp <a href="tel:+393522270825">352 22 70 825</a>.</p>
+    <p><b>Dati raccolti:</b> nome, numero di cellulare e storico di timbri e premi della tessera.</p>
+    <p><b>Perché:</b> per gestire la tessera fedeltà e i premi (base giuridica: la tua richiesta di aderire al Club). Solo se lo autorizzi con l’apposita casella, per inviarti offerte e auguri su WhatsApp o SMS (base giuridica: consenso, revocabile in qualsiasi momento).</p>
+    <p><b>Conservazione:</b> fino alla cancellazione della tessera o al massimo 24 mesi dall’ultimo utilizzo.</p>
+    <p><b>Chi tratta i dati:</b> Pizza &amp; Mare e i fornitori tecnici che ospitano il sito e il database (Vercel e Supabase), nominati responsabili del trattamento. I dati non vengono venduti né ceduti.</p>
+    <p><b>I tuoi diritti:</b> accesso, rettifica, cancellazione, limitazione, opposizione e revoca del consenso, scrivendo o chiamando al numero sopra. Puoi anche presentare reclamo al Garante per la protezione dei dati personali.</p>
+  </div>
+</section>
+</main>
+
+<footer><div class="wrap">Pizza &amp; Mare · Take away · Via Antonelli 2B, Terni · <a href="./">Torna al sito</a></div></footer>
+
+<script src="assets/js/qrcode.js" defer></script>
+<script>
+(function () {
+  'use strict';
+  var $ = function (id) { return document.getElementById(id); };
+  var NS = 'http://www.w3.org/2000/svg';
+  var STORE = 'pizzaMareClub';
+  var reduce = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  var params = new URLSearchParams(location.search);
+  var ref = (params.get('amico') || '').toUpperCase();
+  var linkCode = (params.get('tessera') || '').toUpperCase();
+  var saved = null;
+  try { saved = JSON.parse(localStorage.getItem(STORE) || 'null'); } catch (_) {}
+
+  /* ---------- the fishing game ---------- */
+  var CLAW = { x: 318, y: 250 }, SPOT = { x: 700, y: 420 };
+  var line = $('line'), net = $('net'), chest = $('chest'), lid = $('lid'), coins = $('coins'),
+      glow = $('glow'), netwrap = $('netwrap'), alertG = $('alert'), splashG = $('splash'), bubblesG = $('bubbles');
+  var playing = false, won = false;
+
+  function ease(t) { return t < .5 ? 2 * t * t : 1 - Math.pow(-2 * t + 2, 2) / 2; }
+  function outBack(t) { var c = 1.7; return 1 + (c + 1) * Math.pow(t - 1, 3) + c * Math.pow(t - 1, 2); }
+  function tween(ms, fn) {
+    return new Promise(function (done) {
+      if (reduce) { fn(1); return done(); }
+      var t0 = performance.now();
+      (function step(now) { var t = Math.min(1, (now - t0) / ms); fn(t); if (t < 1) requestAnimationFrame(step); else done(); })(t0);
+    });
+  }
+  function wait(ms) { return new Promise(function (r) { setTimeout(r, reduce ? 0 : ms); }); }
+  function setLine(x, y, sag) {
+    var mx = (CLAW.x + x) / 2, my = Math.max(CLAW.y, y) + sag;
+    line.setAttribute('d', 'M' + CLAW.x + ' ' + CLAW.y + ' Q' + mx + ' ' + my + ' ' + x + ' ' + y);
+  }
+  function splash(x, y, n, big) {
+    for (var i = 0; i < n; i++) {
+      var c = document.createElementNS(NS, 'circle');
+      var a = Math.PI + Math.random() * Math.PI, sp = (big ? 90 : 50) + Math.random() * 70;
+      c.setAttribute('r', 4 + Math.random() * 6); c.setAttribute('fill', '#e8f7ff'); c.setAttribute('cx', x); c.setAttribute('cy', y);
+      splashG.appendChild(c);
+      (function (c, a, sp) {
+        tween(700, function (t) {
+          c.setAttribute('cx', x + Math.cos(a) * sp * t); c.setAttribute('cy', y + Math.sin(a) * sp * t + 160 * t * t);
+          c.setAttribute('opacity', 1 - t);
+        }).then(function () { c.remove(); });
+      })(c, a, sp);
+    }
+  }
+  function bubbles(x, y, n) {
+    for (var i = 0; i < n; i++) {
+      (function (i) {
+        setTimeout(function () {
+          var b = document.createElementNS(NS, 'circle');
+          b.setAttribute('r', 3 + Math.random() * 5); b.setAttribute('fill', 'none'); b.setAttribute('stroke', '#e8f7ff'); b.setAttribute('stroke-width', 2);
+          bubblesG.appendChild(b);
+          var bx = x + (Math.random() - .5) * 60;
+          tween(900, function (t) { b.setAttribute('cx', bx + Math.sin(t * 9) * 6); b.setAttribute('cy', y + 40 - 70 * t); b.setAttribute('opacity', 1 - t); }).then(function () { b.remove(); });
+        }, i * 90);
+      })(i);
+    }
+  }
+  function confetti() {
+    if (reduce) return;
+    var box = $('confetti'), cols = ['#ffd23f', '#c93a17', '#1aa3b5', '#2a35b8', '#ffffff'];
+    for (var i = 0; i < 90; i++) {
+      var p = document.createElement('i');
+      p.style.left = Math.random() * 100 + '%';
+      p.style.background = cols[i % cols.length];
+      p.style.setProperty('--dx', (Math.random() - .5) * 300 + 'px');
+      p.style.setProperty('--r', (Math.random() * 900 - 450) + 'deg');
+      p.style.animationDuration = 1.8 + Math.random() * 1.6 + 's';
+      p.style.animationDelay = Math.random() * .4 + 's';
+      box.appendChild(p);
+    }
+    setTimeout(function () { box.innerHTML = ''; }, 4200);
+  }
+  function chestAt(y, s) { chest.setAttribute('transform', 'translate(' + SPOT.x + ' ' + y + ') scale(' + (s || 1) + ')'); }
+
+  async function play() {
+    if (playing) return;
+    playing = true; won = false;
+    var rc = scene.getBoundingClientRect();
+    if (rc.top < 60 || rc.bottom > window.innerHeight) scene.scrollIntoView({ behavior: reduce ? 'auto' : 'smooth', block: 'center' });
+    $('cast').disabled = true; $('cast').classList.remove('pulse');
+    $('prize').classList.remove('show');
+    lid.setAttribute('transform', 'translate(-70 -40)'); coins.setAttribute('opacity', 0); netwrap.setAttribute('opacity', 0);
+    glow.setAttribute('r', 0); chestAt(560);
+    // 1. cast: the net flies in an arc
+    net.setAttribute('opacity', 1);
+    await tween(900, function (t) {
+      var e = ease(t), x = CLAW.x + (SPOT.x - CLAW.x) * e, y = CLAW.y + (SPOT.y - CLAW.y) * e - 220 * Math.sin(Math.PI * t);
+      net.setAttribute('transform', 'translate(' + x + ' ' + y + ') rotate(' + 540 * t + ') scale(' + (0.6 + 0.6 * t) + ')');
+      setLine(x, y, -40 * (1 - t));
+    });
+    splash(SPOT.x, SPOT.y, 18, true); bubbles(SPOT.x, SPOT.y, 10);
+    net.setAttribute('opacity', 0);
+    // 2. waiting... then three tugs
+    await wait(450);
+    for (var k = 0; k < 3; k++) {
+      alertG.setAttribute('opacity', k === 2 ? 1 : 0);
+      await tween(260, function (t) { var s = Math.sin(t * Math.PI); setLine(SPOT.x, SPOT.y + 12 * s, 30 - 30 * s); });
+      bubbles(SPOT.x, SPOT.y, 4); splash(SPOT.x, SPOT.y, 5, false);
+      await wait(220);
+    }
+    // 3. pull up the treasure
+    netwrap.setAttribute('opacity', 1);
+    await tween(1000, function (t) { var y = 560 - 250 * outBack(t); chestAt(y, 0.8 + 0.25 * t); setLine(SPOT.x, y - 70, 0); });
+    alertG.setAttribute('opacity', 0);
+    splash(SPOT.x, 405, 22, true);
+    await tween(250, function (t) { netwrap.setAttribute('opacity', 1 - t); });
+    // 4. open the lid
+    await tween(520, function (t) {
+      lid.setAttribute('transform', 'translate(-70 -40) rotate(' + (-115 * outBack(t)) + ')');
+      glow.setAttribute('r', 260 * t); glow.setAttribute('cy', 300);
+      coins.setAttribute('opacity', t); coins.setAttribute('transform', 'translate(0 ' + (-30 * t) + ')');
+    });
+    confetti();
+    await wait(450);
+    won = true;
+    $('prize').classList.add('show');
+    $('claim').focus();
+    $('cast').disabled = false; playing = false;
+    $('cast').innerHTML = '<span aria-hidden="true">🎣</span> Pesca ancora';
+  }
+  var scene = $('scene');
+  function fitScene() { scene.setAttribute('viewBox', window.innerWidth <= 640 ? '40 0 760 560' : '0 0 1000 560'); }
+  fitScene(); window.addEventListener('resize', fitScene);
+  setLine(CLAW.x + 6, CLAW.y + 40, 0);
+  $('cast').addEventListener('click', play);
+  $('claim').addEventListener('click', function () {
+    $('prize').classList.remove('show');
+    if (current) { showCard(current); } else { $('join-panel').classList.remove('hidden'); }
+    $('iscriviti').scrollIntoView({ behavior: reduce ? 'auto' : 'smooth' });
+    setTimeout(function () { var f = document.querySelector('#join-form input[name=name]'); if (f && !current) f.focus({ preventScroll: true }); }, 500);
+  });
+  document.addEventListener('keydown', function (e) { if (e.key === 'Escape') $('prize').classList.remove('show'); });
+
+  /* ---------- API ---------- */
+  function api(payload) {
+    return fetch('/api/club', { method: 'POST', headers: { 'Content-Type': 'application/json', Accept: 'application/json' }, body: JSON.stringify(payload) })
+      .then(function (r) { return r.json().catch(function () { return {}; }).then(function (d) { d.__status = r.status; return d; }); });
+  }
+
+  /* ---------- card ---------- */
+  var current = null;
+  var PIZZA = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2 L22 20 Q12 24 2 20 Z" fill="#f2b552" stroke="#c93a17" stroke-width="1.6"/><circle cx="12" cy="11" r="1.8" fill="#c93a17"/><circle cx="9" cy="16" r="1.8" fill="#c93a17"/><circle cx="15" cy="16.5" r="1.6" fill="#c93a17"/></svg>';
+  function cardUrl(code) { return location.origin + location.pathname + '?tessera=' + encodeURIComponent(code); }
+  function drawQr(code) {
+    var box = $('c-qr');
+    if (typeof window.qrcode !== 'function') { box.textContent = code; return; }
+    var qr = window.qrcode(0, 'M'); qr.addData(cardUrl(code)); qr.make();
+    box.innerHTML = qr.createSvgTag({ cellSize: 4, margin: 0, scalable: true });
+  }
+  function save(card, demo) {
+    current = card; current.demo = !!demo;
+    try { localStorage.setItem(STORE, JSON.stringify(current)); } catch (_) {}
+  }
+  function showCard(card) {
+    $('join-panel').classList.add('hidden');
+    $('card-panel').classList.remove('hidden');
+    $('demo-note').classList.toggle('hidden', !card.demo);
+    $('c-name').textContent = card.name;
+    $('c-code').textContent = card.code;
+    $('level').textContent = card.capitano ? '⭐ Capitano −10%' : 'Nuovo a bordo';
+    drawQr(card.code);
+    var prog = Math.max(0, card.progress), filled = Math.min(prog, 5), html = '';
+    for (var i = 0; i < 5; i++) html += '<div class="stamp' + (i < filled ? ' on' : '') + (i === 0 && card.orders === 0 && filled ? ' gift' : '') + '" style="animation-delay:' + (i * 0.12) + 's" title="Timbro ' + (i + 1) + '">' + PIZZA + '</div>';
+    $('stamps').innerHTML = html;
+    var left = 5 - filled;
+    $('c-title').textContent = card.fritture > 0 ? 'La tua frittura di pesce è pronta!' : (left === 1 ? 'Ancora 1 pizza alla frittura!' : 'Ancora ' + left + ' pizze alla frittura!');
+    $('c-orders').textContent = card.orders + (card.orders === 1 ? ' ordine' : ' ordini');
+    $('c-bar').style.width = Math.min(100, card.orders * 10) + '%';
+    var r = '';
+    if (card.fritture > 0) r += '<div class="reward"><span style="font-size:28px">🍤</span><span><b>Frittura di pesce omaggio' + (card.fritture > 1 ? ' ×' + card.fritture : '') + '</b><br>Chiedila in cassa con il prossimo ordine.</span></div>';
+    if (card.dolci > 0) r += '<div class="reward"><span style="font-size:28px">🍰</span><span><b>Dolce ciurma' + (card.dolci > 1 ? ' ×' + card.dolci : '') + '</b><br>Grazie per aver portato un amico!</span></div>';
+    if (card.capitano) r += '<div class="reward" style="background:#e6edff"><span style="font-size:28px">⭐</span><span><b>Sei Capitano</b><br>10% di sconto su ogni ordine pagato in negozio.</span></div>';
+    else if (card.referred && card.orders === 0) r += '<div class="reward" style="background:#e9f7ee"><span style="font-size:28px">🦀</span><span><b>Invito attivo</b><br>Al tuo primo ordine, dolce in omaggio a te e al tuo amico.</span></div>';
+    $('rewards').innerHTML = r;
+  }
+  function refresh() {
+    if (!current || current.demo) return;
+    api({ action: 'card', code: current.code }).then(function (d) { if (d.card) { save(d.card, false); showCard(current); } });
+  }
+  $('refresh').addEventListener('click', refresh);
+  $('share').addEventListener('click', function () {
+    if (!current) return;
+    var url = location.origin + location.pathname + '?amico=' + encodeURIComponent(current.code);
+    var text = 'Gioca alla pesca del granchio di Pizza & Mare e attiva la tessera: al tuo primo ordine un dolce in omaggio per tutti e due! 🦀🍕';
+    if (navigator.share) { navigator.share({ title: 'Club del Granchio', text: text, url: url }).catch(function () {}); }
+    else { window.open('https://wa.me/?text=' + encodeURIComponent(text + ' ' + url), '_blank', 'noopener'); }
+  });
+
+  /* ---------- join ---------- */
+  if (/^GR-[A-Z0-9]{6}$/.test(ref) && !(saved && saved.code === ref)) $('invite').classList.remove('hidden');
+  $('join-form').addEventListener('submit', function (e) {
+    e.preventDefault();
+    var f = e.target, err = $('join-err'), btn = $('join-btn');
+    var name = f.name.value.trim(), phone = f.phone.value.trim();
+    var show = function (m) { err.textContent = m; err.classList.remove('hidden'); };
+    err.classList.add('hidden');
+    if (!name) return show('Scrivi il tuo nome.');
+    if (phone.replace(/\D/g, '').length < 8) return show('Scrivi un numero di cellulare valido.');
+    if (!f.privacy.checked) return show('Per attivare la tessera devi accettare l’informativa privacy.');
+    btn.disabled = true; btn.textContent = 'Attivo la tessera…';
+    api({ action: 'join', name: name, phone: phone, privacy: true, marketing: f.marketing.checked, ref: /^GR-[A-Z0-9]{6}$/.test(ref) ? ref : '' })
+      .then(function (d) {
+        if (d.card) { save(d.card, false); showCard(current); return; }
+        if (d.code === 'not_configured' || d.__status === 404 || d.__status === 405 || d.__status === 501) {
+          var abc = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789', c = 'GR-';
+          for (var i = 0; i < 6; i++) c += abc[Math.floor(Math.random() * abc.length)];
+          save({ code: c, name: name, stamps: 1, orders: 0, progress: 1, fritture: 0, dolci: 0, capitano: false, ordersToCapitano: 10, referred: !!ref }, true);
+          showCard(current); return;
+        }
+        show(d.error || 'Non è stato possibile attivare la tessera. Riprova.');
+      })
+      .catch(function () { show('Connessione assente. Riprova tra poco.'); })
+      .then(function () { btn.disabled = false; btn.textContent = 'Attiva la tessera'; });
+  });
+
+  /* ---------- start ---------- */
+  function boot() {
+    if (/^GR-[A-Z0-9]{6}$/.test(linkCode) && !(saved && saved.code === linkCode)) {
+      api({ action: 'card', code: linkCode }).then(function (d) { if (d.card) { save(d.card, false); showCard(current); } });
+    }
+    if (saved && saved.code) { current = saved; showCard(saved); refresh(); }
+  }
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', boot); else boot();
+  window.__clubPlay = play;
+})();
+</script>
+</body>
+</html>
