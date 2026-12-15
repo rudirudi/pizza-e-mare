@@ -1,4 +1,4 @@
--- Club del Granchio: iscritti, tessera timbri e premi.
+-- Club Pizza & Mare: iscritti, carta fedeltà a punti e vantaggi.
 -- Tutto passa dalle funzioni server di Vercel (chiave service role): nessun accesso pubblico diretto.
 
 create table if not exists public.club_members (
@@ -9,7 +9,7 @@ create table if not exists public.club_members (
   consent_marketing boolean not null default false,
   privacy_accepted_at timestamptz not null default now(),
   referred_by text,
-  stamps integer not null default 1 check (stamps >= 0),      -- pizze; il primo timbro è il regalo della pesca
+  stamps integer not null default 0 check (stamps >= 0),      -- punti: una pizza = un punto
   orders integer not null default 0 check (orders >= 0),
   fritture_used integer not null default 0 check (fritture_used >= 0),
   dolci_earned integer not null default 0 check (dolci_earned >= 0),

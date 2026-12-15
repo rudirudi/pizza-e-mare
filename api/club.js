@@ -1,6 +1,6 @@
 'use strict';
 
-// Club del Granchio: iscrizione, tessera e operazioni di cassa.
+// Club Pizza & Mare (carta fedeltà): iscrizione, carta e operazioni di cassa.
 // Variabili d'ambiente Vercel: SUPABASE_URL, SUPABASE_SERVICE_ROLE_KEY, CLUB_STAFF_PIN (almeno 6 cifre).
 
 const crypto = require('node:crypto');

@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Cassa Club del Granchio – Pizza &amp; Mare</title>
+<title>Cassa Club – Pizza &amp; Mare</title>
 <meta name="robots" content="noindex, nofollow">
 <link rel="icon" href="favicon.svg" type="image/svg+xml">
 <meta name="theme-color" content="#101a5c">
@@ -41,7 +41,7 @@ video{width:100%;border-radius:16px;background:#000;aspect-ratio:1;object-fit:co
 </head>
 <body>
 <div class="wrap">
-  <div class="top"><h1>Cassa · Club del Granchio</h1><button class="btn b-ghost hidden" id="logout" type="button">Esci</button></div>
+  <div class="top"><h1>Cassa · Club Pizza &amp; Mare</h1><button class="btn b-ghost hidden" id="logout" type="button">Esci</button></div>
 
   <form class="box" id="login">
     <div class="cond" style="font-size:18px">Accesso personale</div>
@@ -65,9 +65,9 @@ video{width:100%;border-radius:16px;background:#000;aspect-ratio:1;object-fit:co
       <h2 style="font-size:34px;color:var(--navy)" id="m-name"></h2>
       <div id="m-badges"></div>
       <div class="stat">
-        <div><b id="m-prog">0/5</b>timbri</div>
+        <div><b id="m-prog">0/5</b>punti</div>
         <div><b id="m-orders">0</b>ordini</div>
-        <div><b id="m-cap">10</b>a Capitano</div>
+        <div><b id="m-cap">10</b>allo sconto</div>
       </div>
       <div class="cond" style="font-size:18px">Nuovo ordine: quante pizze?</div>
       <div class="stepper"><button type="button" id="minus" aria-label="Meno">−</button><output id="qty">1</output><button type="button" id="plus" aria-label="Più">+</button></div>
@@ -117,12 +117,12 @@ video{width:100%;border-radius:16px;background:#000;aspect-ratio:1;object-fit:co
     var p = Math.max(0, card.progress);
     $('m-prog').textContent = Math.min(p, 5) + '/5';
     $('m-orders').textContent = card.orders;
-    $('m-cap').textContent = card.capitano ? '⭐' : card.ordersToCapitano;
+    $('m-cap').textContent = card.capitano ? '✓' : card.ordersToCapitano;
     var b = '';
-    if (card.capitano) b += '<span class="badge cond">⭐ Capitano: applica −10%</span>';
+    if (card.capitano) b += '<span class="badge cond">Cliente abituale: applica −10%</span>';
     if (card.fritture > 0) b += '<span class="badge cond">🍤 Frittura da consegnare ×' + card.fritture + '</span>';
     if (card.dolci > 0) b += '<span class="badge cond">🍰 Dolce da consegnare ×' + card.dolci + '</span>';
-    if (card.referred && card.orders === 0) b += '<span class="badge cond">🦀 Invitato: al primo ordine dolce a lui e all’amico</span>';
+    if (card.referred && card.orders === 0) b += '<span class="badge cond">Invitato: al primo ordine dolce a lui e all’amico</span>';
     $('m-badges').innerHTML = b;
     $('frittura').disabled = !(card.fritture > 0);
     $('dolce').disabled = !(card.dolci > 0);
@@ -143,7 +143,7 @@ video{width:100%;border-radius:16px;background:#000;aspect-ratio:1;object-fit:co
     api(payload).then(function (d) {
       if (d.card) {
         show(d.card);
-        msg(op === 'order' ? 'Ordine registrato: +' + extra.pizzas + ' timbri.' : (op === 'frittura' ? 'Frittura consegnata.' : 'Dolce consegnato.'), true);
+        msg(op === 'order' ? 'Ordine registrato: +' + extra.pizzas + ' punti.' : (op === 'frittura' ? 'Frittura consegnata.' : 'Dolce consegnato.'), true);
         qty = 1; $('qty').textContent = qty;
       } else msg(d.error || 'Operazione non riuscita.');
     });
