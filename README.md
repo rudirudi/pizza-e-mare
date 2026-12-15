@@ -6,7 +6,7 @@ Sito statico della pizzeria d'asporto Pizza & Mare.
 - `public/assets/`: immagini
 - `lib/catalog.js`: catalogo e prezzi autorizzati dal server per Stripe Checkout
 - `api/`: creazione e verifica delle sessioni Stripe Checkout e webhook
-- `public/club.html`: Club Pizza & Mare, carta fedeltà (iscrizione, carta digitale con QR, raccolta punti, offerte e informativa privacy)
+- sezione `#club` in `public/index.html`: Club Pizza & Mare, carta fedeltà (iscrizione, carta digitale con QR, raccolta punti, regolamento e informativa privacy)
 - `public/cassa.html`: pagina per il personale (PIN) per registrare ordini e consegnare i premi del Club
 - `api/club.js` e `supabase/club.sql`: API e database del Club su Supabase
 - `public/robots.txt` e `public/sitemap.xml`: indicizzazione e scoperta della pagina
