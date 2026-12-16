@@ -2381,7 +2381,11 @@ html.anim .wave path:nth-child(3){animation-duration:9s}
 <sc-if value="{{showBack}}" hint-placeholder-val="{{false}}">
 <button type="button" data-on-click="closeCart" style="min-height: 52px; border-radius: 999px; border: 2px solid #2a35b8; background: #ffffff; color: #2a35b8; font-family: 'Barlow Condensed', 'Arial Narrow', sans-serif; font-weight: 700; font-size: 20px; letter-spacing: 0.04em; text-transform: uppercase; cursor: pointer; padding: 0 22px; width: 100%">Torna al menù</button>
 </sc-if>
-<sc-if value="{{isDone}}" hint-placeholder-val="{{false}}">
+<sc-if value="{{isSent}}" hint-placeholder-val="{{false}}">
+<div role="status" style="display: flex; align-items: center; justify-content: center; gap: 10px; min-height: 56px; border-radius: 999px; background: #1f8a4c; color: #ffffff; font-family: 'Barlow Condensed', 'Arial Narrow', sans-serif; font-weight: 700; font-size: 21px; letter-spacing: 0.04em; text-transform: uppercase; padding: 0 20px; text-align: center; white-space: nowrap"><svg aria-hidden="true" viewBox="0 0 24 24" style="width: 26px; height: 26px; flex: none" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"></path></svg>Ordine confermato</div>
+<button type="button" data-on-click="newOrder" style="align-self: center; border: 0; background: none; color: #2a35b8; font-family: 'Barlow', Arial, sans-serif; font-weight: 600; font-size: 16px; text-decoration: underline; cursor: pointer; padding: 6px 10px">Fai un altro ordine</button>
+</sc-if>
+<sc-if value="{{showDoneButtons}}" hint-placeholder-val="{{false}}">
 <div style="display: grid; grid-template-columns: {{doneGrid}}; gap: 10px">
 <sc-if value="{{showModify}}" hint-placeholder-val="true">
 <button type="button" data-on-click="backToCart" style="min-height: 52px; border-radius: 999px; border: 2px solid #2a35b8; background: #ffffff; color: #2a35b8; font-family: 'Barlow Condensed', 'Arial Narrow', sans-serif; font-weight: 700; font-size: 20px; letter-spacing: 0.04em; text-transform: uppercase; cursor: pointer; padding: 0 22px; padding: 0 10px; font-size: 18px">Modifica</button>
@@ -2758,6 +2762,7 @@ doneNotice: online && s.paid ? 'Pagamento di prova confermato da Stripe. Nessun 
 doneTitle: online && s.paid ? 'Pagamento test riuscito' : 'Grazie, ordine ricevuto!',
 doneText: online && s.paid ? 'Stripe ha verificato il pagamento di ' + total + '. L’ordine test non viene inoltrato alla pizzeria.' : 'Paghi ' + total + ' in negozio al ritiro, in Via Antonelli 2B.',
 showModify: !(online && s.paid) && !s.orderId,
+isSent: s.step === 'done' && !!s.orderId && !(online && s.paid), showDoneButtons: s.step === 'done' && !(s.orderId && !(online && s.paid)),
 doneGrid: (online && s.paid) || s.orderId ? 'minmax(0, 1fr)' : 'repeat(2, minmax(0, 1fr))',
 backToCart: function () { self.setState({ step: 'cart' }); },
 newOrder: function () { try { sessionStorage.removeItem('pizzaMareCheckout'); } catch (_) {} self.setState({ cart: [], step: 'cart', open: false, error: '', loading: false, paid: false, paidAmount: 0, orderId: '' }); }
