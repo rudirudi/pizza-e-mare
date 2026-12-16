@@ -1,4 +1,6 @@
 User-agent: *
 Allow: /
+Disallow: /cassa.html
+Disallow: /api/
 
 Sitemap: https://pizzaemareterni.it/sitemap.xml
