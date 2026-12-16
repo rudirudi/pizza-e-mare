@@ -3,17 +3,15 @@
 // Ordini con pagamento al ritiro: controlla il carrello sui prezzi del catalogo
 // e manda il riepilogo per email alla pizzeria.
 //
-// Invio:
-// - con RESEND_API_KEY impostata usa Resend (mittente ORDER_FROM, se c'è);
-// - altrimenti usa FormSubmit (gratuito, nessuna chiave). La prima volta
-//   FormSubmit manda una mail "Activate Form" all'indirizzo: va confermata
-//   una volta sola, poi gli ordini arrivano.
-// Destinatario: ORDER_EMAIL, se impostata, altrimenti l'indirizzo qui sotto.
+// Invio con Resend (dominio pizzaemareterni.it verificato, regione EU).
+// Variabili su Vercel: RESEND_API_KEY (obbligatoria), ORDER_EMAIL e ORDER_FROM (facoltative).
+// Senza chiave il sito chiede al cliente di chiamare: nessun ordine si perde in silenzio.
 
 const crypto = require('node:crypto');
 const { catalog } = require('../lib/catalog');
 
 const DEFAULT_ORDER_EMAIL = 'pizzamare946@gmail.com';
+const DEFAULT_FROM = 'Ordini Pizza & Mare <ordini@pizzaemareterni.it>';
 const SITE = 'https://pizzaemareterni.it/';
 const MAX_BODY_BYTES = 32 * 1024;
 const MAX_ITEM_QUANTITY = 20;
@@ -109,25 +107,12 @@ async function sendWithResend({ to, subject, text, html }) {
   const response = await fetch('https://api.resend.com/emails', {
     method: 'POST',
     headers: { Authorization: `Bearer ${process.env.RESEND_API_KEY}`, 'Content-Type': 'application/json' },
-    body: JSON.stringify({ from: process.env.ORDER_FROM || 'Ordini Pizza & Mare <onboarding@resend.dev>', to: [to], subject, text, html })
+    body: JSON.stringify({ from: process.env.ORDER_FROM || DEFAULT_FROM, to: [to], subject, text, html })
   });
-  if (!response.ok) throw new Error(`resend_${response.status}`);
-}
-
-async function sendWithFormSubmit({ to, subject, fields }) {
-  const response = await fetch(`https://formsubmit.co/ajax/${encodeURIComponent(to)}`, {
-    method: 'POST',
-    headers: { 'Content-Type': 'application/json', Accept: 'application/json', Origin: SITE.slice(0, -1), Referer: SITE },
-    body: JSON.stringify({ _subject: subject, _template: 'table', _captcha: 'false', ...fields })
-  });
-  const data = await response.json().catch(() => ({}));
-  if (!response.ok || String(data.success) !== 'true') {
-    // Before the address is activated FormSubmit answers with a message asking to activate it.
-    const message = String(data.message || '');
-    if (/activat/i.test(message)) return { pendingActivation: true };
-    throw new Error(`formsubmit_${response.status}`);
+  if (!response.ok) {
+    const data = await response.json().catch(() => ({}));
+    throw new Error(`resend_${response.status}_${data.name || ''}`);
   }
-  return { pendingActivation: false };
 }
 
 module.exports = async function order(req, res) {
@@ -184,33 +169,11 @@ module.exports = async function order(req, res) {
 <tr><td style="padding:8px 12px 0 0;border-top:2px solid #16226b"><b>Totale</b></td><td style="padding:8px 0 0;border-top:2px solid #16226b;text-align:right"><b>${euro(totalCents)}</b></td></tr></table>
 ${notes ? `<p><b>Note:</b> ${escapeHtml(notes)}</p>` : ''}</div>`;
 
-    let pendingActivation = false;
-    if (process.env.RESEND_API_KEY) {
-      await sendWithResend({ to, subject, text, html });
-    } else {
-      const result = await sendWithFormSubmit({
-        to,
-        subject,
-        fields: {
-          Ordine: code,
-          Ricevuto: when,
-          Cliente: name,
-          Telefono: phone,
-          WhatsApp: whatsappLink(phone),
-          Ritiro: pickup,
-          Pagamento: 'Al ritiro in negozio',
-          Prodotti: lines.join('\n'),
-          Totale: euro(totalCents),
-          Note: notes || '—'
-        }
-      });
-      pendingActivation = result.pendingActivation;
+    if (!process.env.RESEND_API_KEY) {
+      console.error('Order email not configured: RESEND_API_KEY missing', code);
+      return sendJson(res, 503, { error: 'L’invio degli ordini online è momentaneamente fermo. Chiamaci o scrivici su WhatsApp al 352 22 70 825.' });
     }
-
-    if (pendingActivation) {
-      console.error('Order email not delivered: FormSubmit address not activated yet', code);
-      return sendJson(res, 503, { error: 'Invio ordini online in attivazione. Per ora chiamaci o scrivici su WhatsApp al 352 22 70 825.' });
-    }
+    await sendWithResend({ to, subject, text, html });
     return sendJson(res, 200, { ok: true, orderId: code, amountTotal: totalCents });
   } catch (error) {
     if (error instanceof SyntaxError) return sendJson(res, 400, { error: 'Richiesta non valida.' });

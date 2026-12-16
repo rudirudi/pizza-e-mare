@@ -23,5 +23,4 @@ Il Club Pizza & Mare richiede nelle variabili d'ambiente Vercel `SUPABASE_URL`, 
 
 Gli ordini con pagamento al ritiro passano da `api/order.js`: il server ricontrolla prodotti e prezzi su `lib/catalog.js` e manda il riepilogo a `pizzamare946@gmail.com` (si cambia con la variabile `ORDER_EMAIL` su Vercel).
 
-- Invio predefinito: FormSubmit, gratuito e senza chiavi. La prima volta arriva una mail "Activate Form" da confermare; finché non è confermata il sito chiede al cliente di chiamare.
-- In alternativa, impostando `RESEND_API_KEY` (e `ORDER_FROM`) su Vercel, l'invio passa a Resend.
+- Invio con Resend: dominio pizzaemareterni.it verificato (record DKIM/SPF su IONOS), mittente `ordini@pizzaemareterni.it`. Su Vercel serve `RESEND_API_KEY`; senza, il sito chiede al cliente di chiamare.
