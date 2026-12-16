@@ -24,3 +24,7 @@ Il Club Pizza & Mare richiede nelle variabili d'ambiente Vercel `SUPABASE_URL`, 
 Gli ordini con pagamento al ritiro passano da `api/order.js`: il server ricontrolla prodotti e prezzi su `lib/catalog.js` e manda il riepilogo a `pizzamare946@gmail.com` (si cambia con la variabile `ORDER_EMAIL` su Vercel).
 
 - Invio con Resend: dominio pizzaemareterni.it verificato (record DKIM/SPF su IONOS), mittente `ordini@pizzaemareterni.it`. Su Vercel serve `RESEND_API_KEY`; senza, il sito chiede al cliente di chiamare.
+
+## Privacy e cookie
+
+`public/privacy.html` e `public/cookie.html` si generano con `python3 scripts/build-legal.py`: i dati del titolare (ragione sociale, P.IVA, email) sono in cima allo script. Il sito non usa cookie di profilazione o statistica e i caratteri sono ospitati in `public/assets/fonts/` (nessuna chiamata a Google Fonts), quindi non serve il banner dei cookie. Se si aggiungono statistiche, pixel o il pagamento online, aggiornare le due pagine e chiedere il consenso prima di attivarli.

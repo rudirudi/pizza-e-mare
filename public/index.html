@@ -78,6 +78,7 @@
    "@id": "https://pizzaemareterni.it/#restaurant",
    "name": "Pizza & Mare",
    "alternateName": "Pizza e Mare Terni",
+   "legalName": "I Pizzai di Dejene Kidist Tefera",
    "description": "Pizzeria da asporto a Terni con pizze da 33 cm, impasto a lenta lievitazione, fritti, primi, secondi e specialità di mare. Ordini online e ritiro in Via Antonelli 2B.",
    "url": "https://pizzaemareterni.it/",
    "telephone": "+39 352 227 0825",
@@ -1275,10 +1276,9 @@
  ]
 }
 </script>
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="preload" as="style" href="https://fonts.googleapis.com/css2?family=Lilita+One&family=Barlow:wght@400;600&family=Barlow+Condensed:wght@600;700&display=swap">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Lilita+One&family=Barlow:wght@400;600&family=Barlow+Condensed:wght@600;700&display=swap">
+<link rel="preload" as="font" type="font/woff2" href="/assets/fonts/lilita-one-latin-400-normal.woff2" crossorigin>
+<link rel="preload" as="font" type="font/woff2" href="/assets/fonts/barlow-latin-400-normal.woff2" crossorigin>
+<link rel="stylesheet" href="/assets/fonts/fonts.css">
 <style>
 body{margin:0}
 html{scroll-behavior:smooth}
@@ -2105,12 +2105,13 @@ html.anim .wave path:nth-child(3){animation-duration:9s}
 </details>
 <details id="club-privacy">
 <summary>Informativa privacy</summary>
-<p><b>Titolare:</b> Pizza &amp; Mare, Via Antonelli 2B, 05100 Terni – tel. e WhatsApp <a href="tel:+393522270825">352 22 70 825</a>.</p>
+<p><b>Titolare:</b> I Pizzai di Dejene Kidist Tefera (insegna Pizza &amp; Mare), Via Antonelli 2B, 05100 Terni – tel. e WhatsApp <a href="tel:+393522270825">352 22 70 825</a>.</p>
 <p><b>Dati raccolti:</b> nome, numero di cellulare e storico di punti e vantaggi della carta.</p>
 <p><b>Finalità:</b> gestione della carta fedeltà e dei vantaggi (base giuridica: la tua richiesta di adesione). Solo con il tuo consenso, invio di offerte e promozioni via WhatsApp o SMS (base giuridica: consenso, revocabile in ogni momento).</p>
 <p><b>Conservazione:</b> fino alla cancellazione della carta o al massimo 24 mesi dall’ultimo utilizzo.</p>
 <p><b>Destinatari:</b> Pizza &amp; Mare e i fornitori tecnici che ospitano il sito e il database (Vercel e Supabase), nominati responsabili del trattamento. I dati non vengono venduti né ceduti a terzi.</p>
 <p><b>Diritti:</b> accesso, rettifica, cancellazione, limitazione, opposizione e revoca del consenso, contattandoci al numero indicato. Puoi inoltre proporre reclamo al Garante per la protezione dei dati personali.</p>
+<p>Tutti i dettagli nell’<a href="/privacy.html" target="_blank" rel="noopener">informativa privacy completa</a>.</p>
 </details>
 </div>
 
@@ -2251,7 +2252,7 @@ html.anim .wave path:nth-child(3){animation-duration:9s}
 <div class="in in-up" style="display: flex; flex-direction: column; gap: 6px"><div style="font-family: 'Barlow Condensed', 'Arial Narrow', sans-serif; font-weight: 700; font-size: 18px; letter-spacing: 0.08em; text-transform: uppercase; color: #a9ecf5">Servizi</div><div style="font-size: 20px">Take away</div><div style="font-size: 17px; color: #d5e4ff">Consegna a domicilio su richiesta</div></div>
 <div class="in in-up" style="display: flex; flex-direction: column; gap: 6px"><div style="font-family: 'Barlow Condensed', 'Arial Narrow', sans-serif; font-weight: 700; font-size: 18px; letter-spacing: 0.08em; text-transform: uppercase; color: #a9ecf5">Orari</div><div style="font-size: 20px">Martedì – Domenica</div><div style="font-family: 'Barlow Condensed', 'Arial Narrow', sans-serif; font-weight: 700; font-size: 34px"><time datetime="18:00">18:00</time> – <time datetime="23:00">23:00</time></div><div style="font-size: 17px; color: #d5e4ff">Lunedì chiuso</div></div>
 </div>
-<div class="in in-up" style="border-top: 1px solid #3a4aa8; padding-top: 20px; font-size: 16px; color: #d5e4ff">Pizza &amp; Mare · Take away · Via Antonelli 2B, 05100 Terni (TR) · Aperti dal martedì alla domenica, 18:00–23:00</div>
+<div class="in in-up" style="border-top: 1px solid #3a4aa8; padding-top: 20px; font-size: 16px; color: #d5e4ff"><span id="legal-line">Pizza &amp; Mare · I Pizzai di Dejene Kidist Tefera · Take away · Via Antonelli 2B, 05100 Terni (TR) · Aperti dal martedì alla domenica, 18:00–23:00</span><br><a href="/privacy.html" style="color:#ffffff">Privacy</a> · <a href="/cookie.html" style="color:#ffffff">Cookie policy</a></div>
 </div>
 </footer>
 
@@ -2327,6 +2328,7 @@ html.anim .wave path:nth-child(3){animation-duration:9s}
 <span><span style="display: flex; flex-wrap: wrap; align-items: center; gap: 8px; font-weight: 600; font-size: 19px">Pagamento online con carta <span style="font-family: 'Barlow Condensed', 'Arial Narrow', sans-serif; font-weight: 700; font-size: 14px; letter-spacing: .06em; text-transform: uppercase; background: #ffd23f; color: #16226b; border-radius: 999px; padding: 1px 10px">Presto disponibile</span></span><span style="display: block; font-size: 16px; color: #3d4a78">Presto sarà possibile pagare online in modo sicuro con Stripe. Per ora paghi al ritiro in negozio.</span></span>
 </label>
 </fieldset>
+<p style="margin: 0; font-size: 14px; line-height: 1.4; color: #3d4a78">Inviando l’ordine i tuoi dati servono solo a preparare l’ordine e contattarti se serve. Leggi l’<a href="/privacy.html" target="_blank" rel="noopener" style="color: #2a35b8">informativa privacy</a>.</p>
 </form>
 </sc-if>
 </sc-if>
