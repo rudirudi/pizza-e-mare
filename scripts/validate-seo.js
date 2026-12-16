@@ -46,6 +46,7 @@ assert(restaurant.name === 'Pizza & Mare', 'Nome Restaurant inatteso.');
 assert(restaurant.url === canonical, 'URL Restaurant non canonico.');
 assert(restaurant.address && restaurant.address.addressLocality === 'Terni', 'Località Restaurant mancante.');
 assert(restaurant.address.postalCode === '05100', 'CAP Restaurant inatteso.');
+assert(Array.isArray(restaurant.openingHoursSpecification) && restaurant.openingHoursSpecification[0].opens === '18:00', 'Orari mancanti nei dati strutturati.');
 assert(restaurant.logo === `${canonical}logo.png`, 'Logo Restaurant non raster.');
 const menu = jsonLd['@graph'].find((item) => item['@type'] === 'Menu');
 assert(menu, 'Menu strutturato mancante.');

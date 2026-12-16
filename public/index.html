@@ -108,6 +108,21 @@
     "addressRegion": "TR",
     "addressCountry": "IT"
    },
+   "openingHoursSpecification": [
+    {
+     "@type": "OpeningHoursSpecification",
+     "dayOfWeek": [
+      "Tuesday",
+      "Wednesday",
+      "Thursday",
+      "Friday",
+      "Saturday",
+      "Sunday"
+     ],
+     "opens": "18:00",
+     "closes": "23:00"
+    }
+   ],
    "hasMenu": {
     "@id": "https://pizzaemareterni.it/#menu-ld"
    }
@@ -2225,9 +2240,10 @@ html.anim .wave path:nth-child(3){animation-duration:9s}
 <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 240px), 1fr)); gap: 32px">
 <div class="in in-up" style="display: flex; flex-direction: column; gap: 6px"><div style="font-family: 'Barlow Condensed', 'Arial Narrow', sans-serif; font-weight: 700; font-size: 18px; letter-spacing: 0.08em; text-transform: uppercase; color: #a9ecf5">Telefono e WhatsApp</div><a class="footer-contact" href="tel:+393522270825" style="font-family: 'Barlow Condensed', 'Arial Narrow', sans-serif; font-weight: 700; font-size: 34px">352 22 70 825</a><a class="footer-contact" href="https://wa.me/393522270825?text=Ciao%20Pizza%20%26%20Mare%2C%20vorrei%20fare%20un%20ordine." target="_blank" rel="noopener" style="font-weight:600">Scrivici su WhatsApp →</a></div>
 <address class="in in-up" style="display: flex; flex-direction: column; gap: 6px; font-style: normal"><div style="font-family: 'Barlow Condensed', 'Arial Narrow', sans-serif; font-weight: 700; font-size: 18px; letter-spacing: 0.08em; text-transform: uppercase; color: #a9ecf5">Dove siamo</div><a class="footer-contact" href="https://www.google.com/maps/search/?api=1&amp;query=Via+Antonelli+2B+05100+Terni+TR" target="_blank" rel="noopener" style="font-size:20px">Via Antonelli 2B<br>05100 Terni (TR) →</a></address>
-<div class="in in-up" style="display: flex; flex-direction: column; gap: 6px"><div style="font-family: 'Barlow Condensed', 'Arial Narrow', sans-serif; font-weight: 700; font-size: 18px; letter-spacing: 0.08em; text-transform: uppercase; color: #a9ecf5">Servizi</div><div style="font-size: 20px">Take away</div><div style="font-size: 17px; color: #d5e4ff">Consegna a domicilio su richiesta</div><a class="footer-contact" href="tel:+393522270825" style="font-size:17px">Contattaci per conoscere gli orari →</a></div>
+<div class="in in-up" style="display: flex; flex-direction: column; gap: 6px"><div style="font-family: 'Barlow Condensed', 'Arial Narrow', sans-serif; font-weight: 700; font-size: 18px; letter-spacing: 0.08em; text-transform: uppercase; color: #a9ecf5">Servizi</div><div style="font-size: 20px">Take away</div><div style="font-size: 17px; color: #d5e4ff">Consegna a domicilio su richiesta</div></div>
+<div class="in in-up" style="display: flex; flex-direction: column; gap: 6px"><div style="font-family: 'Barlow Condensed', 'Arial Narrow', sans-serif; font-weight: 700; font-size: 18px; letter-spacing: 0.08em; text-transform: uppercase; color: #a9ecf5">Orari</div><div style="font-size: 20px">Martedì – Domenica</div><div style="font-family: 'Barlow Condensed', 'Arial Narrow', sans-serif; font-weight: 700; font-size: 34px"><time datetime="18:00">18:00</time> – <time datetime="23:00">23:00</time></div><div style="font-size: 17px; color: #d5e4ff">Lunedì chiuso</div></div>
 </div>
-<div class="in in-up" style="border-top: 1px solid #3a4aa8; padding-top: 20px; font-size: 16px; color: #d5e4ff">Pizza &amp; Mare · Take away · Via Antonelli 2B, 05100 Terni (TR)</div>
+<div class="in in-up" style="border-top: 1px solid #3a4aa8; padding-top: 20px; font-size: 16px; color: #d5e4ff">Pizza &amp; Mare · Take away · Via Antonelli 2B, 05100 Terni (TR) · Aperti dal martedì alla domenica, 18:00–23:00</div>
 </div>
 </footer>
 
@@ -2289,7 +2305,7 @@ html.anim .wave path:nth-child(3){animation-duration:9s}
 <form id="ord-form" data-on-submit="submit" style="flex: none; display: flex; flex-direction: column; gap: 16px">
 <label for="ord-nome" style="display: flex; flex-direction: column; gap: 6px; font-family: 'Barlow Condensed', 'Arial Narrow', sans-serif; font-weight: 700; font-size: 18px; letter-spacing: 0.04em; text-transform: uppercase; color: #16226b">Nome<input id="ord-nome" type="text" autocomplete="name" value="{{nome}}" data-on-change="setNome" style="font-family: 'Barlow', Arial, sans-serif; font-size: 18px; color: #16226b; padding: 12px 14px; border: 2px solid #9fd3ea; border-radius: 10px; background: #ffffff; box-sizing: border-box; width: 100%"></label>
 <label for="ord-tel" style="display: flex; flex-direction: column; gap: 6px; font-family: 'Barlow Condensed', 'Arial Narrow', sans-serif; font-weight: 700; font-size: 18px; letter-spacing: 0.04em; text-transform: uppercase; color: #16226b">Telefono<input id="ord-tel" type="tel" inputmode="tel" autocomplete="tel" value="{{tel}}" data-on-change="setTel" style="font-family: 'Barlow', Arial, sans-serif; font-size: 18px; color: #16226b; padding: 12px 14px; border: 2px solid #9fd3ea; border-radius: 10px; background: #ffffff; box-sizing: border-box; width: 100%"></label>
-<label for="ord-ora" style="display: flex; flex-direction: column; gap: 6px; font-family: 'Barlow Condensed', 'Arial Narrow', sans-serif; font-weight: 700; font-size: 18px; letter-spacing: 0.04em; text-transform: uppercase; color: #16226b">Orario di ritiro<input id="ord-ora" type="time" value="{{ora}}" data-on-change="setOra" style="font-family: 'Barlow', Arial, sans-serif; font-size: 18px; color: #16226b; padding: 12px 14px; border: 2px solid #9fd3ea; border-radius: 10px; background: #ffffff; box-sizing: border-box; width: 100%; min-height: 52px"></label>
+<label for="ord-ora" style="display: flex; flex-direction: column; gap: 6px; font-family: 'Barlow Condensed', 'Arial Narrow', sans-serif; font-weight: 700; font-size: 18px; letter-spacing: 0.04em; text-transform: uppercase; color: #16226b">Orario di ritiro<input id="ord-ora" type="time" min="18:00" max="23:00" step="300" value="{{ora}}" data-on-change="setOra" style="font-family: 'Barlow', Arial, sans-serif; font-size: 18px; color: #16226b; padding: 12px 14px; border: 2px solid #9fd3ea; border-radius: 10px; background: #ffffff; box-sizing: border-box; width: 100%; min-height: 52px"></label>
 <label for="ord-note" style="display: flex; flex-direction: column; gap: 6px; font-family: 'Barlow Condensed', 'Arial Narrow', sans-serif; font-weight: 700; font-size: 18px; letter-spacing: 0.04em; text-transform: uppercase; color: #16226b">Note (gusti, allergie)<textarea id="ord-note" rows="2" value="{{note}}" data-on-change="setNote" style="font-family: 'Barlow', Arial, sans-serif; font-size: 18px; color: #16226b; padding: 12px 14px; border: 2px solid #9fd3ea; border-radius: 10px; background: #ffffff; box-sizing: border-box; width: 100%; resize: none"></textarea></label>
 <fieldset style="margin: 0; padding: 0; border: 0; min-width: 0; display: flex; flex-direction: column; gap: 10px">
 <legend style="padding: 0; margin-bottom: 8px; font-family: 'Barlow Condensed', 'Arial Narrow', sans-serif; font-weight: 700; font-size: 18px; letter-spacing: 0.04em; text-transform: uppercase">Come vuoi pagare?</legend>

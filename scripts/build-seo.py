@@ -100,6 +100,14 @@ def build(src):
             "addressRegion": "TR",
             "addressCountry": "IT",
         },
+        "openingHoursSpecification": [
+            {
+                "@type": "OpeningHoursSpecification",
+                "dayOfWeek": ["Tuesday", "Wednesday", "Thursday", "Friday", "Saturday", "Sunday"],
+                "opens": "18:00",
+                "closes": "23:00",
+            }
+        ],
         "hasMenu": {"@id": f"{SITE}#menu-ld"},
     }
     menu = {"@type": "Menu", "@id": f"{SITE}#menu-ld", "name": "Menù Pizza & Mare", "url": f"{SITE}#menu", "inLanguage": "it-IT", "hasMenuSection": sections}
