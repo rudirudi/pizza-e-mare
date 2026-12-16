@@ -67,14 +67,17 @@ video{width:100%;border-radius:16px;background:#000;aspect-ratio:1;object-fit:co
       <div class="stat">
         <div><b id="m-prog">0/5</b>punti</div>
         <div><b id="m-orders">0</b>ordini</div>
-        <div><b id="m-cap">10</b>allo sconto</div>
+        <div><b id="m-cap">10</b>alla frittura</div>
       </div>
       <div class="cond" style="font-size:18px">Nuovo ordine: quante pizze?</div>
       <div class="stepper"><button type="button" id="minus" aria-label="Meno">−</button><output id="qty">1</output><button type="button" id="plus" aria-label="Più">+</button></div>
+      <label class="cond" for="amount" style="display:block;font-size:18px;margin-top:14px">Totale dell’ordine (€)</label>
+      <input id="amount" type="text" inputmode="decimal" placeholder="Es. 32,50" style="margin-top:6px;text-transform:none">
+      <div class="msg ok hidden" id="bibite" style="font-size:20px"></div>
       <div class="row"><button class="btn b-blue" id="order" type="button">Registra ordine</button></div>
       <div class="row">
-        <button class="btn b-teal" id="frittura" type="button" style="font-size:19px">🍤 Frittura</button>
-        <button class="btn b-red" id="dolce" type="button" style="font-size:19px">🍰 Dolce</button>
+        <button class="btn b-teal" id="fritto" type="button" style="font-size:19px">Fritto misto</button>
+        <button class="btn b-red" id="pesce" type="button" style="font-size:19px">Frittura di pesce</button>
       </div>
     </div>
   </div>
@@ -117,15 +120,13 @@ video{width:100%;border-radius:16px;background:#000;aspect-ratio:1;object-fit:co
     var p = Math.max(0, card.progress);
     $('m-prog').textContent = Math.min(p, 5) + '/5';
     $('m-orders').textContent = card.orders;
-    $('m-cap').textContent = card.capitano ? '✓' : card.ordersToCapitano;
+    $('m-cap').textContent = card.pesce > 0 ? '✓' : Math.max(0, 10 - card.ordersProgress);
     var b = '';
-    if (card.capitano) b += '<span class="badge cond">Cliente abituale: applica −10%</span>';
-    if (card.fritture > 0) b += '<span class="badge cond">🍤 Frittura da consegnare ×' + card.fritture + '</span>';
-    if (card.dolci > 0) b += '<span class="badge cond">🍰 Dolce da consegnare ×' + card.dolci + '</span>';
-    if (card.referred && card.orders === 0) b += '<span class="badge cond">Invitato: al primo ordine dolce a lui e all’amico</span>';
+    if (card.fritti > 0) b += '<span class="badge cond">Fritto misto da consegnare ×' + card.fritti + '</span>';
+    if (card.pesce > 0) b += '<span class="badge cond">Frittura di pesce da consegnare ×' + card.pesce + '</span>';
     $('m-badges').innerHTML = b;
-    $('frittura').disabled = !(card.fritture > 0);
-    $('dolce').disabled = !(card.dolci > 0);
+    $('fritto').disabled = !(card.fritti > 0);
+    $('pesce').disabled = !(card.pesce > 0);
   }
   function lookup(c) {
     var parsed = parseCode(c);
@@ -143,16 +144,25 @@ video{width:100%;border-radius:16px;background:#000;aspect-ratio:1;object-fit:co
     api(payload).then(function (d) {
       if (d.card) {
         show(d.card);
-        msg(op === 'order' ? 'Ordine registrato: +' + extra.pizzas + ' punti.' : (op === 'frittura' ? 'Frittura consegnata.' : 'Dolce consegnato.'), true);
-        qty = 1; $('qty').textContent = qty;
+        msg(op === 'order' ? 'Ordine registrato: +' + extra.pizzas + (extra.pizzas === 1 ? ' punto.' : ' punti.') : (op === 'fritto' ? 'Fritto misto consegnato.' : 'Frittura di pesce consegnata.'), true);
+        if (op === 'order') {
+          var n = d.bibite || 0, bb = $('bibite');
+          bb.textContent = n > 0 ? 'Consegna ' + n + (n === 1 ? ' bibita' : ' bibite') + ' in omaggio' : 'Nessuna bibita omaggio (servono 30 € per ordine)';
+          bb.classList.remove('hidden');
+          qty = 1; $('qty').textContent = qty; $('amount').value = '';
+        }
       } else msg(d.error || 'Operazione non riuscita.');
     });
   }
   $('minus').addEventListener('click', function () { qty = Math.max(0, qty - 1); $('qty').textContent = qty; });
   $('plus').addEventListener('click', function () { qty = Math.min(20, qty + 1); $('qty').textContent = qty; });
-  $('order').addEventListener('click', function () { act('order', { pizzas: qty }); });
-  $('frittura').addEventListener('click', function () { act('frittura', {}); });
-  $('dolce').addEventListener('click', function () { act('dolce', {}); });
+  $('order').addEventListener('click', function () {
+    var amount = $('amount').value.trim().replace(',', '.');
+    if (!/^\d+(\.\d{1,2})?$/.test(amount)) return msg('Scrivi il totale dell’ordine, per esempio 32,50.');
+    act('order', { pizzas: qty, amount: amount });
+  });
+  $('fritto').addEventListener('click', function () { act('fritto', {}); });
+  $('pesce').addEventListener('click', function () { act('pesce', {}); });
 
   // camera scan: BarcodeDetector when available, jsQR otherwise
   function stop() { scanning = false; if (stream) stream.getTracks().forEach(function (t) { t.stop(); }); stream = null; $('video').classList.add('hidden'); $('scan').textContent = '📷 Scansiona QR'; }

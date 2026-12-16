@@ -61,6 +61,7 @@ const ERRORS = {
   not_found: [404, 'Tessera non trovata. Controlla il codice.'],
   none: [409, 'Nessun premio disponibile da consegnare.'],
   qty: [400, 'Numero di pizze non valido.'],
+  amount: [400, 'Importo non valido.'],
   kind: [400, 'Operazione non valida.']
 };
 
@@ -94,8 +95,7 @@ module.exports = async function club(req, res) {
         if (!name) return sendJson(res, 400, { error: 'Scrivi il tuo nome.' });
         if (!phone) return sendJson(res, 400, { error: 'Scrivi un numero di cellulare valido.' });
         if (body.privacy !== true) return sendJson(res, 400, { error: 'Per iscriverti devi accettare l’informativa privacy.' });
-        const ref = validCode(body.ref);
-        return fromResult(res, await rpc('club_join', { p_name: name, p_phone: phone, p_marketing: body.marketing === true, p_ref: ref }));
+        return fromResult(res, await rpc('club_join', { p_name: name, p_phone: phone, p_marketing: body.marketing === true }));
       }
       case 'card': {
         const code = validCode(body.code);
@@ -113,10 +113,12 @@ module.exports = async function club(req, res) {
         if (body.op === 'lookup') return fromResult(res, await rpc('club_get', { p_code: code }));
         if (body.op === 'order') {
           const qty = Number.parseInt(body.pizzas, 10);
+          const amount = Math.round(Number(String(body.amount || '0').replace(',', '.')) * 100);
           if (!Number.isInteger(qty) || qty < 0 || qty > 20) return sendJson(res, 400, { error: 'Numero di pizze non valido.' });
-          return fromResult(res, await rpc('club_add_order', { p_code: code, p_pizzas: qty }));
+          if (!Number.isFinite(amount) || amount < 0 || amount > 100000) return sendJson(res, 400, { error: 'Importo non valido.' });
+          return fromResult(res, await rpc('club_add_order', { p_code: code, p_pizzas: qty, p_amount_cents: amount }));
         }
-        if (body.op === 'frittura' || body.op === 'dolce') return fromResult(res, await rpc('club_redeem', { p_code: code, p_kind: body.op }));
+        if (body.op === 'fritto' || body.op === 'pesce') return fromResult(res, await rpc('club_redeem', { p_code: code, p_kind: body.op }));
         return sendJson(res, 400, { error: 'Operazione non valida.' });
       }
       default:

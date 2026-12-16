@@ -1,5 +1,6 @@
 -- Club Pizza & Mare: iscritti, carta fedeltà a punti e vantaggi.
--- Tutto passa dalle funzioni server di Vercel (chiave service role): nessun accesso pubblico diretto.
+-- Tutto passa dalle funzioni server (chiave service role): nessun accesso pubblico diretto.
+-- Vantaggi: fritto misto ogni 5 pizze, frittura di pesce ogni 10 ordini, una bibita ogni 30 € di ordine.
 
 create table if not exists public.club_members (
   id uuid primary key default gen_random_uuid(),
@@ -8,20 +9,20 @@ create table if not exists public.club_members (
   phone text not null unique check (phone ~ '^\+?[0-9]{8,15}$'),
   consent_marketing boolean not null default false,
   privacy_accepted_at timestamptz not null default now(),
-  referred_by text,
-  stamps integer not null default 0 check (stamps >= 0),      -- punti: una pizza = un punto
+  stamps integer not null default 0 check (stamps >= 0),        -- punti: una pizza = un punto
   orders integer not null default 0 check (orders >= 0),
-  fritture_used integer not null default 0 check (fritture_used >= 0),
-  dolci_earned integer not null default 0 check (dolci_earned >= 0),
-  dolci_used integer not null default 0 check (dolci_used >= 0),
+  fritti_used integer not null default 0 check (fritti_used >= 0),
+  pesce_used integer not null default 0 check (pesce_used >= 0),
   created_at timestamptz not null default now()
 );
 
 create table if not exists public.club_events (
   id bigint generated always as identity primary key,
   member_id uuid not null references public.club_members(id) on delete cascade,
-  kind text not null check (kind in ('join','order','frittura','dolce','referral')),
+  kind text not null check (kind in ('join','order','fritto','pesce')),
   qty integer not null default 1,
+  amount_cents integer,
+  bibite integer not null default 0,
   created_at timestamptz not null default now()
 );
 create index if not exists club_events_member_idx on public.club_events(member_id, created_at desc);
@@ -37,29 +38,23 @@ returns jsonb language sql stable set search_path = public as $$
     'name', m.name,
     'stamps', m.stamps,
     'orders', m.orders,
-    'progress', m.stamps - m.fritture_used * 5,
-    'fritture', greatest(floor(m.stamps / 5)::int - m.fritture_used, 0),
-    'dolci', greatest(m.dolci_earned - m.dolci_used, 0),
-    'capitano', m.orders >= 10,
-    'ordersToCapitano', greatest(10 - m.orders, 0),
-    'referred', m.referred_by is not null
+    'progress', m.stamps - m.fritti_used * 5,
+    'fritti', greatest(floor(m.stamps / 5)::int - m.fritti_used, 0),
+    'ordersProgress', m.orders - m.pesce_used * 10,
+    'pesce', greatest(floor(m.orders / 10)::int - m.pesce_used, 0)
   );
 $$;
 
-create or replace function public.club_join(p_name text, p_phone text, p_marketing boolean, p_ref text)
+create or replace function public.club_join(p_name text, p_phone text, p_marketing boolean)
 returns jsonb language plpgsql security definer set search_path = public as $$
 declare
   v_code text;
-  v_ref text := null;
   m public.club_members;
   alphabet constant text := 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
   i int;
 begin
   if exists (select 1 from club_members where phone = p_phone) then
     return jsonb_build_object('error', 'exists');
-  end if;
-  if p_ref is not null and exists (select 1 from club_members where code = upper(p_ref)) then
-    v_ref := upper(p_ref);
   end if;
   loop
     v_code := 'GR-';
@@ -68,8 +63,8 @@ begin
     end loop;
     exit when not exists (select 1 from club_members where code = v_code);
   end loop;
-  insert into club_members (code, name, phone, consent_marketing, referred_by)
-  values (v_code, p_name, p_phone, coalesce(p_marketing, false), v_ref)
+  insert into club_members (code, name, phone, consent_marketing)
+  values (v_code, p_name, p_phone, coalesce(p_marketing, false))
   returning * into m;
   insert into club_events (member_id, kind) values (m.id, 'join');
   return jsonb_build_object('card', club_card_json(m));
@@ -81,23 +76,19 @@ returns jsonb language sql stable security definer set search_path = public as $
                   jsonb_build_object('error', 'not_found'));
 $$;
 
--- Ordine registrato in cassa: aggiunge le pizze e, al primo ordine di un invitato, il dolce a entrambi.
-create or replace function public.club_add_order(p_code text, p_pizzas int)
+-- Ordine registrato in cassa: pizze = punti, importo = bibite omaggio (una ogni 30 €).
+create or replace function public.club_add_order(p_code text, p_pizzas int, p_amount_cents int)
 returns jsonb language plpgsql security definer set search_path = public as $$
-declare m public.club_members; first_order boolean;
+declare m public.club_members; v_bibite int;
 begin
   if p_pizzas < 0 or p_pizzas > 20 then return jsonb_build_object('error', 'qty'); end if;
+  if p_amount_cents < 0 or p_amount_cents > 100000 then return jsonb_build_object('error', 'amount'); end if;
   select * into m from club_members where code = upper(p_code) for update;
   if not found then return jsonb_build_object('error', 'not_found'); end if;
-  first_order := m.orders = 0;
+  v_bibite := floor(p_amount_cents / 3000)::int;
   update club_members set stamps = stamps + p_pizzas, orders = orders + 1 where id = m.id returning * into m;
-  insert into club_events (member_id, kind, qty) values (m.id, 'order', p_pizzas);
-  if first_order and m.referred_by is not null then
-    update club_members set dolci_earned = dolci_earned + 1 where id = m.id returning * into m;
-    update club_members set dolci_earned = dolci_earned + 1 where code = m.referred_by;
-    insert into club_events (member_id, kind) select id, 'referral' from club_members where code = m.referred_by;
-  end if;
-  return jsonb_build_object('card', club_card_json(m));
+  insert into club_events (member_id, kind, qty, amount_cents, bibite) values (m.id, 'order', p_pizzas, p_amount_cents, v_bibite);
+  return jsonb_build_object('card', club_card_json(m), 'bibite', v_bibite);
 end $$;
 
 create or replace function public.club_redeem(p_code text, p_kind text)
@@ -106,12 +97,12 @@ declare m public.club_members;
 begin
   select * into m from club_members where code = upper(p_code) for update;
   if not found then return jsonb_build_object('error', 'not_found'); end if;
-  if p_kind = 'frittura' then
-    if floor(m.stamps / 5)::int - m.fritture_used < 1 then return jsonb_build_object('error', 'none'); end if;
-    update club_members set fritture_used = fritture_used + 1 where id = m.id returning * into m;
-  elsif p_kind = 'dolce' then
-    if m.dolci_earned - m.dolci_used < 1 then return jsonb_build_object('error', 'none'); end if;
-    update club_members set dolci_used = dolci_used + 1 where id = m.id returning * into m;
+  if p_kind = 'fritto' then
+    if floor(m.stamps / 5)::int - m.fritti_used < 1 then return jsonb_build_object('error', 'none'); end if;
+    update club_members set fritti_used = fritti_used + 1 where id = m.id returning * into m;
+  elsif p_kind = 'pesce' then
+    if floor(m.orders / 10)::int - m.pesce_used < 1 then return jsonb_build_object('error', 'none'); end if;
+    update club_members set pesce_used = pesce_used + 1 where id = m.id returning * into m;
   else
     return jsonb_build_object('error', 'kind');
   end if;
@@ -119,5 +110,5 @@ begin
   return jsonb_build_object('card', club_card_json(m));
 end $$;
 
-revoke execute on function public.club_card_json(public.club_members), public.club_join(text, text, boolean, text),
-  public.club_get(text), public.club_add_order(text, int), public.club_redeem(text, text) from public, anon, authenticated;
+revoke execute on function public.club_card_json(public.club_members), public.club_join(text, text, boolean),
+  public.club_get(text), public.club_add_order(text, int, int), public.club_redeem(text, text) from public, anon, authenticated;
