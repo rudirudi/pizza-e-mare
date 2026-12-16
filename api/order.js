@@ -87,30 +87,49 @@ function buildOrder(rawItems) {
 }
 
 // Codici d'ordine facili da dire al ritiro: "Granchio Allegro 27", "Vongola Ballerina 8".
+// Univoci: il codice si ricava dal secondo in cui arriva l'ordine. Ogni secondo ha una
+// combinazione diversa (40 nomi × 30 aggettivi × 99 numeri = 118.800), quindi un codice
+// non può ripetersi prima di 33 ore. La moltiplicazione per un numero primo con N
+// mescola l'ordine, così due ordini vicini non hanno codici simili.
 const CODE_NOUNS = [
   ['Granchio', 'm'], ['Polpo', 'm'], ['Gambero', 'm'], ['Calamaro', 'm'], ['Delfino', 'm'],
   ['Pesciolino', 'm'], ['Cavalluccio', 'm'], ['Tonno', 'm'], ['Moscardino', 'm'], ['Scampo', 'm'],
   ['Pomodoro', 'm'], ['Basilico', 'm'], ['Arancino', 'm'], ['Fiordilatte', 'm'], ['Peperoncino', 'm'],
+  ['Riccio', 'm'], ['Gabbiano', 'm'], ['Squaletto', 'm'], ['Origano', 'm'], ['Totano', 'm'],
   ['Vongola', 'f'], ['Cozza', 'f'], ['Seppia', 'f'], ['Medusa', 'f'], ['Alice', 'f'],
   ['Ciriola', 'f'], ['Conchiglia', 'f'], ['Stella Marina', 'f'], ['Onda', 'f'], ['Mozzarella', 'f'],
-  ['Margherita', 'f'], ['Focaccia', 'f'], ['Oliva', 'f'], ['Bufala', 'f'], ['Patatina', 'f']
+  ['Margherita', 'f'], ['Focaccia', 'f'], ['Oliva', 'f'], ['Bufala', 'f'], ['Patatina', 'f'],
+  ['Balena', 'f'], ['Tartaruga', 'f'], ['Sardina', 'f'], ['Ostrica', 'f'], ['Burrata', 'f']
 ];
 const CODE_ADJECTIVES = [
   ['Allegro', 'Allegra'], ['Felice', 'Felice'], ['Goloso', 'Golosa'], ['Ballerino', 'Ballerina'],
   ['Curioso', 'Curiosa'], ['Sorridente', 'Sorridente'], ['Birbante', 'Birbante'], ['Coraggioso', 'Coraggiosa'],
   ['Simpatico', 'Simpatica'], ['Croccante', 'Croccante'], ['Dorato', 'Dorata'], ['Frizzante', 'Frizzante'],
   ['Veloce', 'Veloce'], ['Furbo', 'Furba'], ['Sognatore', 'Sognatrice'], ['Elegante', 'Elegante'],
-  ['Affamato', 'Affamata'], ['Canterino', 'Canterina'], ['Gentile', 'Gentile'], ['Fortunato', 'Fortunata']
+  ['Affamato', 'Affamata'], ['Canterino', 'Canterina'], ['Gentile', 'Gentile'], ['Fortunato', 'Fortunata'],
+  ['Brillante', 'Brillante'], ['Coccoloso', 'Coccolosa'], ['Paffuto', 'Paffuta'], ['Sbarazzino', 'Sbarazzina'],
+  ['Vivace', 'Vivace'], ['Gioioso', 'Gioiosa'], ['Spiritoso', 'Spiritosa'], ['Saporito', 'Saporita'],
+  ['Chiacchierone', 'Chiacchierona'], ['Avventuroso', 'Avventurosa']
 ];
+const CODE_NUMBERS = 99;
+const CODE_SPACE = CODE_NOUNS.length * CODE_ADJECTIVES.length * CODE_NUMBERS; // 118.800 secondi ≈ 33 ore
+const CODE_MIX = 48271; // primo, non divide CODE_SPACE
 
-function pick(list) {
-  return list[crypto.randomInt(list.length)];
+function codeForIndex(index) {
+  const n = ((index % CODE_SPACE) * CODE_MIX) % CODE_SPACE;
+  const number = (n % CODE_NUMBERS) + 1;
+  const rest = Math.floor(n / CODE_NUMBERS);
+  const [masculine, feminine] = CODE_ADJECTIVES[rest % CODE_ADJECTIVES.length];
+  const [noun, gender] = CODE_NOUNS[Math.floor(rest / CODE_ADJECTIVES.length)];
+  return `${noun} ${gender === 'f' ? feminine : masculine} ${number}`;
 }
 
+let lastSecond = 0;
 function orderCode() {
-  const [noun, gender] = pick(CODE_NOUNS);
-  const [masculine, feminine] = pick(CODE_ADJECTIVES);
-  return `${noun} ${gender === 'f' ? feminine : masculine} ${crypto.randomInt(1, 100)}`;
+  // Within one server instance, two orders in the same second get consecutive seconds.
+  const second = Math.max(Math.floor(Date.now() / 1000), lastSecond + 1);
+  lastSecond = second;
+  return codeForIndex(second);
 }
 
 function receivedAt() {
@@ -136,7 +155,7 @@ async function sendWithResend({ to, subject, text, html }) {
   }
 }
 
-module.exports = async function order(req, res) {
+async function order(req, res) {
   if (req.method !== 'POST') {
     res.setHeader('Allow', 'POST');
     return sendJson(res, 405, { error: 'Metodo non consentito.' });
@@ -202,4 +221,8 @@ ${notes ? `<p><b>Note:</b> ${escapeHtml(notes)}</p>` : ''}</div>`;
     console.error('Order email failed', error && error.message);
     return sendJson(res, 502, { error: 'Non siamo riusciti a inviare l’ordine. Riprova oppure chiamaci al 352 22 70 825.' });
   }
-};
+}
+
+module.exports = order;
+module.exports.codeForIndex = codeForIndex;
+module.exports.CODE_SPACE = CODE_SPACE;

@@ -2382,8 +2382,10 @@ html.anim .wave path:nth-child(3){animation-duration:9s}
 <button type="button" data-on-click="closeCart" style="min-height: 52px; border-radius: 999px; border: 2px solid #2a35b8; background: #ffffff; color: #2a35b8; font-family: 'Barlow Condensed', 'Arial Narrow', sans-serif; font-weight: 700; font-size: 20px; letter-spacing: 0.04em; text-transform: uppercase; cursor: pointer; padding: 0 22px; width: 100%">Torna al menù</button>
 </sc-if>
 <sc-if value="{{isSent}}" hint-placeholder-val="{{false}}">
-<div role="status" style="display: flex; align-items: center; justify-content: center; gap: 10px; min-height: 56px; border-radius: 999px; background: #1f8a4c; color: #ffffff; font-family: 'Barlow Condensed', 'Arial Narrow', sans-serif; font-weight: 700; font-size: 21px; letter-spacing: 0.04em; text-transform: uppercase; padding: 0 20px; text-align: center; white-space: nowrap"><svg aria-hidden="true" viewBox="0 0 24 24" style="width: 26px; height: 26px; flex: none" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"></path></svg>Ordine confermato</div>
-<button type="button" data-on-click="newOrder" style="align-self: center; border: 0; background: none; color: #2a35b8; font-family: 'Barlow', Arial, sans-serif; font-weight: 600; font-size: 16px; text-decoration: underline; cursor: pointer; padding: 6px 10px">Fai un altro ordine</button>
+<div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); gap: 10px">
+<a href="{{reviewUrl}}" target="_blank" rel="noopener" style="min-height: 54px; border-radius: 999px; display: flex; align-items: center; justify-content: center; gap: 8px; font-family: 'Barlow Condensed', 'Arial Narrow', sans-serif; font-weight: 700; font-size: 20px; letter-spacing: 0.04em; text-transform: uppercase; cursor: pointer; padding: 0 14px; text-decoration: none; box-sizing: border-box; white-space: nowrap; border: 0; background: #f5b700; color: #16226b"><span aria-hidden="true" style="font-size: 20px">★</span>Lascia una recensione</a>
+<button type="button" data-on-click="backToSite" style="min-height: 54px; border-radius: 999px; display: flex; align-items: center; justify-content: center; gap: 8px; font-family: 'Barlow Condensed', 'Arial Narrow', sans-serif; font-weight: 700; font-size: 20px; letter-spacing: 0.04em; text-transform: uppercase; cursor: pointer; padding: 0 14px; text-decoration: none; box-sizing: border-box; white-space: nowrap; border: 0; background: #2a35b8; color: #ffffff">Torna al sito</button>
+</div>
 </sc-if>
 <sc-if value="{{showDoneButtons}}" hint-placeholder-val="{{false}}">
 <div style="display: grid; grid-template-columns: {{doneGrid}}; gap: 10px">
@@ -2490,6 +2492,8 @@ window.__mount = function (Component) {
 })();
 </script>
 <script>
+// Link per le recensioni: quando la scheda Google della pizzeria è attiva, mettere qui il link "Chiedi recensioni" (https://g.page/r/...).
+var REVIEW_URL = 'https://www.google.com/maps/search/?api=1&query=Pizza+%26+Mare+Via+Antonelli+2B+Terni';
 class Component extends DCLogic {
 state = { cart: [], open: false, step: 'cart', pay: 'shop', nome: '', tel: '', ora: '', note: '', error: '', slide: 0, loading: false, paid: false, paidAmount: 0, orderId: '' };
 startRot() {
@@ -2668,8 +2672,10 @@ if (q <= 0) c.splice(i, 1); else c[i] = { name: c[i].name, price: c[i].price, qt
 self.setState({ cart: c, step: 'cart', error: '' });
 };
 var sum = 0, count = 0;
-var items = cart.map(function (x) {
-sum += x.price * x.qty; count += x.qty;
+cart.forEach(function (x) { count += x.qty; });
+var shown = s.step === 'done' && s.sentCart ? s.sentCart : cart;
+var items = shown.map(function (x) {
+sum += x.price * x.qty;
 return { name: x.name, qty: x.qty, each: fmt(x.price), total: fmt(x.price * x.qty),
 incLabel: 'Aumenta ' + x.name, decLabel: 'Diminuisci ' + x.name,
 inc: function () { change(x.name, x.price, 1); }, dec: function () { change(x.name, x.price, -1); } };
@@ -2702,7 +2708,7 @@ isEmpty: items.length === 0, hasItems: items.length > 0,
 showSubmit: s.step === 'cart' && items.length > 0, showBack: s.step === 'cart' && items.length === 0,
 showStripePay: s.step === 'stripe' && items.length > 0, showStripeBack: s.step === 'stripe',
 openCart: function () { self.setState({ open: true }); },
-closeCart: function () { self.setState({ open: false }); },
+closeCart: function () { if (self.state.step === 'done' && self.state.orderId) { self.setState({ cart: [], sentCart: null, step: 'cart', open: false, error: '', loading: false, orderId: '' }); return; } self.setState({ open: false }); },
 nome: s.nome || '', tel: s.tel || '', ora: s.ora || '', note: s.note || '',
 oraLabel: s.ora || 'appena pronto',
 setNome: field('nome'), setTel: field('tel'), setOra: field('ora'), setNote: field('note'),
@@ -2735,7 +2741,7 @@ items: (self.state.cart || []).map(function (item) { return { name: item.name, q
 })
 })
 .then(function (response) { return response.json().catch(function () { return {}; }).then(function (data) { if (!response.ok || !data.ok) throw new Error(data.error || 'Non siamo riusciti a inviare l\u2019ordine. Riprova oppure chiamaci al 352 22 70 825.'); return data; }); })
-.then(function (data) { self.setState({ step: 'done', loading: false, orderId: data.orderId || '', error: '' }); })
+.then(function (data) { var sent = (self.state.cart || []).slice(); try { sessionStorage.removeItem('pizzaMareCheckout'); } catch (_) {} self.setState({ step: 'done', loading: false, orderId: data.orderId || '', sentCart: sent, cart: [], note: '', error: '' }); })
 .catch(function (error) { self.setState({ loading: false, error: (error && error.message && error.message !== 'Failed to fetch') ? error.message : 'Connessione assente: l\u2019ordine non \u00e8 partito. Riprova oppure chiamaci al 352 22 70 825.' }); });
 },
 confirmStripe: function () {
@@ -2765,7 +2771,9 @@ showModify: !(online && s.paid) && !s.orderId,
 isSent: s.step === 'done' && !!s.orderId && !(online && s.paid), showDoneButtons: s.step === 'done' && !(s.orderId && !(online && s.paid)),
 doneGrid: (online && s.paid) || s.orderId ? 'minmax(0, 1fr)' : 'repeat(2, minmax(0, 1fr))',
 backToCart: function () { self.setState({ step: 'cart' }); },
-newOrder: function () { try { sessionStorage.removeItem('pizzaMareCheckout'); } catch (_) {} self.setState({ cart: [], step: 'cart', open: false, error: '', loading: false, paid: false, paidAmount: 0, orderId: '' }); }
+newOrder: function () { try { sessionStorage.removeItem('pizzaMareCheckout'); } catch (_) {} self.setState({ cart: [], sentCart: null, step: 'cart', open: false, error: '', loading: false, paid: false, paidAmount: 0, orderId: '' }); },
+backToSite: function () { try { sessionStorage.removeItem('pizzaMareCheckout'); } catch (_) {} self.setState({ cart: [], sentCart: null, step: 'cart', open: false, error: '', loading: false, paid: false, paidAmount: 0, orderId: '' }); try { window.scrollTo({ top: 0, behavior: 'smooth' }); } catch (_) { window.scrollTo(0, 0); } },
+reviewUrl: REVIEW_URL
 };
 }
 }
