@@ -2383,7 +2383,7 @@ html.anim .wave path:nth-child(3){animation-duration:9s}
 </sc-if>
 <sc-if value="{{isSent}}" hint-placeholder-val="{{false}}">
 <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); gap: 10px">
-<a href="{{reviewUrl}}" target="_blank" rel="noopener" style="min-height: 54px; border-radius: 999px; display: flex; align-items: center; justify-content: center; gap: 8px; font-family: 'Barlow Condensed', 'Arial Narrow', sans-serif; font-weight: 700; font-size: 20px; letter-spacing: 0.04em; text-transform: uppercase; cursor: pointer; padding: 0 14px; text-decoration: none; box-sizing: border-box; white-space: nowrap; border: 0; background: #f5b700; color: #16226b"><span aria-hidden="true" style="font-size: 20px">★</span>Lascia una recensione</a>
+<sc-if value="{{hasReview}}" hint-placeholder-val="{{false}}"><a href="{{reviewUrl}}" target="_blank" rel="noopener" style="min-height: 54px; border-radius: 999px; display: flex; align-items: center; justify-content: center; gap: 8px; font-family: 'Barlow Condensed', 'Arial Narrow', sans-serif; font-weight: 700; font-size: 20px; letter-spacing: 0.04em; text-transform: uppercase; cursor: pointer; padding: 0 14px; text-decoration: none; box-sizing: border-box; white-space: nowrap; border: 0; background: #f5b700; color: #16226b"><span aria-hidden="true" style="font-size: 20px">★</span>Lascia una recensione</a></sc-if><sc-if value="{{noReview}}" hint-placeholder-val="{{true}}"><button type="button" disabled aria-disabled="true" title="Presto disponibile" style="min-height: 54px; border-radius: 999px; display: flex; align-items: center; justify-content: center; gap: 8px; font-family: 'Barlow Condensed', 'Arial Narrow', sans-serif; font-weight: 700; font-size: 20px; letter-spacing: 0.04em; text-transform: uppercase; cursor: not-allowed; padding: 0 14px; text-decoration: none; box-sizing: border-box; white-space: nowrap; border: 0; background: #e6e9f2; color: #7a829e; flex-direction: column; gap: 0; line-height: 1.05"><span style="display: inline-flex; align-items: center; gap: 8px"><span aria-hidden="true" style="font-size: 20px">★</span>Lascia una recensione</span><span style="font-family: 'Barlow', Arial, sans-serif; font-weight: 600; font-size: 12px; letter-spacing: 0; text-transform: none">Presto disponibile</span></button></sc-if>
 <button type="button" data-on-click="backToSite" style="min-height: 54px; border-radius: 999px; display: flex; align-items: center; justify-content: center; gap: 8px; font-family: 'Barlow Condensed', 'Arial Narrow', sans-serif; font-weight: 700; font-size: 20px; letter-spacing: 0.04em; text-transform: uppercase; cursor: pointer; padding: 0 14px; text-decoration: none; box-sizing: border-box; white-space: nowrap; border: 0; background: #2a35b8; color: #ffffff">Torna al sito</button>
 </div>
 </sc-if>
@@ -2493,7 +2493,7 @@ window.__mount = function (Component) {
 </script>
 <script>
 // Link per le recensioni: quando la scheda Google della pizzeria è attiva, mettere qui il link "Chiedi recensioni" (https://g.page/r/...).
-var REVIEW_URL = 'https://www.google.com/maps/search/?api=1&query=Pizza+%26+Mare+Via+Antonelli+2B+Terni';
+var REVIEW_URL = ''; // vuoto = pulsante visibile ma disattivato
 class Component extends DCLogic {
 state = { cart: [], open: false, step: 'cart', pay: 'shop', nome: '', tel: '', ora: '', note: '', error: '', slide: 0, loading: false, paid: false, paidAmount: 0, orderId: '' };
 startRot() {
@@ -2773,7 +2773,7 @@ doneGrid: (online && s.paid) || s.orderId ? 'minmax(0, 1fr)' : 'repeat(2, minmax
 backToCart: function () { self.setState({ step: 'cart' }); },
 newOrder: function () { try { sessionStorage.removeItem('pizzaMareCheckout'); } catch (_) {} self.setState({ cart: [], sentCart: null, step: 'cart', open: false, error: '', loading: false, paid: false, paidAmount: 0, orderId: '' }); },
 backToSite: function () { try { sessionStorage.removeItem('pizzaMareCheckout'); } catch (_) {} self.setState({ cart: [], sentCart: null, step: 'cart', open: false, error: '', loading: false, paid: false, paidAmount: 0, orderId: '' }); try { window.scrollTo({ top: 0, behavior: 'smooth' }); } catch (_) { window.scrollTo(0, 0); } },
-reviewUrl: REVIEW_URL
+reviewUrl: REVIEW_URL, hasReview: !!REVIEW_URL, noReview: !REVIEW_URL
 };
 }
 }
