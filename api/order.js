@@ -86,10 +86,31 @@ function buildOrder(rawItems) {
   return { items, totalCents };
 }
 
+// Codici d'ordine facili da dire al ritiro: "Granchio Allegro 27", "Vongola Ballerina 8".
+const CODE_NOUNS = [
+  ['Granchio', 'm'], ['Polpo', 'm'], ['Gambero', 'm'], ['Calamaro', 'm'], ['Delfino', 'm'],
+  ['Pesciolino', 'm'], ['Cavalluccio', 'm'], ['Tonno', 'm'], ['Moscardino', 'm'], ['Scampo', 'm'],
+  ['Pomodoro', 'm'], ['Basilico', 'm'], ['Arancino', 'm'], ['Fiordilatte', 'm'], ['Peperoncino', 'm'],
+  ['Vongola', 'f'], ['Cozza', 'f'], ['Seppia', 'f'], ['Medusa', 'f'], ['Alice', 'f'],
+  ['Ciriola', 'f'], ['Conchiglia', 'f'], ['Stella Marina', 'f'], ['Onda', 'f'], ['Mozzarella', 'f'],
+  ['Margherita', 'f'], ['Focaccia', 'f'], ['Oliva', 'f'], ['Bufala', 'f'], ['Patatina', 'f']
+];
+const CODE_ADJECTIVES = [
+  ['Allegro', 'Allegra'], ['Felice', 'Felice'], ['Goloso', 'Golosa'], ['Ballerino', 'Ballerina'],
+  ['Curioso', 'Curiosa'], ['Sorridente', 'Sorridente'], ['Birbante', 'Birbante'], ['Coraggioso', 'Coraggiosa'],
+  ['Simpatico', 'Simpatica'], ['Croccante', 'Croccante'], ['Dorato', 'Dorata'], ['Frizzante', 'Frizzante'],
+  ['Veloce', 'Veloce'], ['Furbo', 'Furba'], ['Sognatore', 'Sognatrice'], ['Elegante', 'Elegante'],
+  ['Affamato', 'Affamata'], ['Canterino', 'Canterina'], ['Gentile', 'Gentile'], ['Fortunato', 'Fortunata']
+];
+
+function pick(list) {
+  return list[crypto.randomInt(list.length)];
+}
+
 function orderCode() {
-  const now = new Date();
-  const day = now.toLocaleDateString('it-IT', { timeZone: 'Europe/Rome', day: '2-digit', month: '2-digit' }).replace('/', '');
-  return `PM-${day}-${crypto.randomBytes(2).toString('hex').toUpperCase()}`;
+  const [noun, gender] = pick(CODE_NOUNS);
+  const [masculine, feminine] = pick(CODE_ADJECTIVES);
+  return `${noun} ${gender === 'f' ? feminine : masculine} ${crypto.randomInt(1, 100)}`;
 }
 
 function receivedAt() {
@@ -140,12 +161,12 @@ module.exports = async function order(req, res) {
     const code = orderCode();
     const pickup = pickupTime || 'appena pronto';
     const lines = items.map((item) => `${item.quantity} × ${item.name} — ${euro(item.unitAmount * item.quantity)}`);
-    const subject = `🍕 Nuovo ordine ${code} · ${name} · ritiro ${pickup} · ${euro(totalCents)}`;
+    const subject = `🍕 Nuovo ordine «${code}» · ${name} · ritiro ${pickup} · ${euro(totalCents)}`;
     const to = process.env.ORDER_EMAIL || DEFAULT_ORDER_EMAIL;
     const when = receivedAt();
 
     const text = [
-      `Nuovo ordine dal sito — ${code}`,
+      `Nuovo ordine dal sito — «${code}»`,
       `Ricevuto: ${when}`,
       '',
       `Cliente: ${name}`,
@@ -163,7 +184,7 @@ module.exports = async function order(req, res) {
     ].join('\n');
 
     const html = `<div style="font-family:Arial,sans-serif;font-size:16px;color:#16226b">
-<h2 style="margin:0 0 4px">Nuovo ordine ${escapeHtml(code)}</h2><p style="margin:0 0 14px;color:#555">${escapeHtml(when)}</p>
+<h2 style="margin:0 0 4px">Nuovo ordine «${escapeHtml(code)}»</h2><p style="margin:0 0 14px;color:#555">${escapeHtml(when)}</p>
 <p><b>${escapeHtml(name)}</b> · <a href="tel:${escapeHtml(phone.replace(/[^\d+]/g, ''))}">${escapeHtml(phone)}</a> · <a href="${escapeHtml(whatsappLink(phone))}">WhatsApp</a><br>Ritiro: <b>${escapeHtml(pickup)}</b> · Paga al ritiro</p>
 <table style="border-collapse:collapse">${items.map((item) => `<tr><td style="padding:4px 12px 4px 0"><b>${item.quantity} ×</b> ${escapeHtml(item.name)}</td><td style="padding:4px 0;text-align:right">${euro(item.unitAmount * item.quantity)}</td></tr>`).join('')}
 <tr><td style="padding:8px 12px 0 0;border-top:2px solid #16226b"><b>Totale</b></td><td style="padding:8px 0 0;border-top:2px solid #16226b;text-align:right"><b>${euro(totalCents)}</b></td></tr></table>

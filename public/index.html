@@ -2758,7 +2758,7 @@ items: (self.state.cart || []).map(function (item) { return { name: item.name, q
 .then(function (data) { if (!data.url || data.url.indexOf('https://checkout.stripe.com/') !== 0) throw new Error('Risposta di pagamento non valida.'); window.location.assign(data.url); })
 .catch(function (error) { self.setState({ loading: false, error: error.message || 'Non è stato possibile aprire Stripe. Riprova.' }); });
 },
-doneNotice: online && s.paid ? 'Pagamento di prova confermato da Stripe. Nessun denaro reale è stato addebitato.' : 'Ordine inviato alla pizzeria' + (s.orderId ? ' \u00b7 codice ' + s.orderId : '') + '. Se serve ti chiamiamo al numero che hai lasciato.',
+doneNotice: online && s.paid ? 'Pagamento di prova confermato da Stripe. Nessun denaro reale è stato addebitato.' : 'Ordine inviato alla pizzeria' + (s.orderId ? '. Il tuo codice \u00e8 \u00ab' + s.orderId + '\u00bb: dillo al ritiro' : '') + '. Se serve ti chiamiamo al numero che hai lasciato.',
 doneTitle: online && s.paid ? 'Pagamento test riuscito' : 'Grazie, ordine ricevuto!',
 doneText: online && s.paid ? 'Stripe ha verificato il pagamento di ' + total + '. L’ordine test non viene inoltrato alla pizzeria.' : 'Paghi ' + total + ' in negozio al ritiro, in Via Antonelli 2B.',
 showModify: !(online && s.paid) && !s.orderId,
