@@ -106,12 +106,12 @@ function whatsappLink(phone) {
 async function sendWithResend({ to, subject, text, html }) {
   const response = await fetch('https://api.resend.com/emails', {
     method: 'POST',
-    headers: { Authorization: `Bearer ${process.env.RESEND_API_KEY}`, 'Content-Type': 'application/json' },
+    headers: { Authorization: `Bearer ${String(process.env.RESEND_API_KEY).trim()}`, 'Content-Type': 'application/json' },
     body: JSON.stringify({ from: process.env.ORDER_FROM || DEFAULT_FROM, to: [to], subject, text, html })
   });
   if (!response.ok) {
     const data = await response.json().catch(() => ({}));
-    throw new Error(`resend_${response.status}_${data.name || ''}`);
+    throw new Error(`resend_${response.status}_${data.name || ''}: ${String(data.message || '').slice(0, 160)}`);
   }
 }
 
