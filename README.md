@@ -18,3 +18,10 @@ Il sito è indicizzabile sull'URL canonico `https://pizza-e-mare.vercel.app/`. Q
 
 
 Il Club Pizza & Mare richiede nelle variabili d'ambiente Vercel `SUPABASE_URL`, `SUPABASE_SERVICE_ROLE_KEY` e `CLUB_STAFF_PIN` (almeno 6 cifre), e lo schema `supabase/club.sql` applicato al database. Senza queste variabili la pagina funziona in modalità anteprima e le tessere non valgono in cassa.
+
+## Ordini via email
+
+Gli ordini con pagamento al ritiro passano da `api/order.js`: il server ricontrolla prodotti e prezzi su `lib/catalog.js` e manda il riepilogo a `pizzamare946@gmail.com` (si cambia con la variabile `ORDER_EMAIL` su Vercel).
+
+- Invio predefinito: FormSubmit, gratuito e senza chiavi. La prima volta arriva una mail "Activate Form" da confermare; finché non è confermata il sito chiede al cliente di chiamare.
+- In alternativa, impostando `RESEND_API_KEY` (e `ORDER_FROM`) su Vercel, l'invio passa a Resend.

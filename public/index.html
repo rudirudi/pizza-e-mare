@@ -2303,6 +2303,7 @@ html.anim .wave path:nth-child(3){animation-duration:9s}
 </div>
 <sc-if value="{{hasItems}}" hint-placeholder-val="{{true}}">
 <form id="ord-form" data-on-submit="submit" style="flex: none; display: flex; flex-direction: column; gap: 16px">
+<input id="ord-website" name="website" type="text" tabindex="-1" autocomplete="off" aria-hidden="true" class="sr-only">
 <label for="ord-nome" style="display: flex; flex-direction: column; gap: 6px; font-family: 'Barlow Condensed', 'Arial Narrow', sans-serif; font-weight: 700; font-size: 18px; letter-spacing: 0.04em; text-transform: uppercase; color: #16226b">Nome<input id="ord-nome" type="text" autocomplete="name" value="{{nome}}" data-on-change="setNome" style="font-family: 'Barlow', Arial, sans-serif; font-size: 18px; color: #16226b; padding: 12px 14px; border: 2px solid #9fd3ea; border-radius: 10px; background: #ffffff; box-sizing: border-box; width: 100%"></label>
 <label for="ord-tel" style="display: flex; flex-direction: column; gap: 6px; font-family: 'Barlow Condensed', 'Arial Narrow', sans-serif; font-weight: 700; font-size: 18px; letter-spacing: 0.04em; text-transform: uppercase; color: #16226b">Telefono<input id="ord-tel" type="tel" inputmode="tel" autocomplete="tel" value="{{tel}}" data-on-change="setTel" style="font-family: 'Barlow', Arial, sans-serif; font-size: 18px; color: #16226b; padding: 12px 14px; border: 2px solid #9fd3ea; border-radius: 10px; background: #ffffff; box-sizing: border-box; width: 100%"></label>
 <label for="ord-ora" style="display: flex; flex-direction: column; gap: 6px; font-family: 'Barlow Condensed', 'Arial Narrow', sans-serif; font-weight: 700; font-size: 18px; letter-spacing: 0.04em; text-transform: uppercase; color: #16226b">Orario di ritiro<input id="ord-ora" type="time" min="18:00" max="23:00" step="300" value="{{ora}}" data-on-change="setOra" style="font-family: 'Barlow', Arial, sans-serif; font-size: 18px; color: #16226b; padding: 12px 14px; border: 2px solid #9fd3ea; border-radius: 10px; background: #ffffff; box-sizing: border-box; width: 100%; min-height: 52px"></label>
@@ -2348,7 +2349,7 @@ html.anim .wave path:nth-child(3){animation-duration:9s}
 </sc-if>
 
 <sc-if value="{{isDone}}" hint-placeholder-val="{{false}}">
-<p style="margin: 0; padding: 12px 14px; border-radius: 10px; background: #fff4d6; color: #5c4300; font-size: 16px; font-weight: 600">{{doneNotice}}</p>
+<p role="status" style="margin: 0; padding: 12px 14px; border-radius: 10px; background: #e3f6ea; color: #14532d; font-size: 16px; font-weight: 600">{{doneNotice}}</p>
 <h3 style="margin: 0; font-family: 'Barlow Condensed', 'Arial Narrow', sans-serif; font-weight: 700; font-size: 28px; text-transform: uppercase">{{doneTitle}}</h3>
 <p style="margin: 0; font-size: 18px; color: #3d4a78">{{doneText}}</p>
 <div style="flex: none; background: #ffffff; border: 2px solid #bfe0ee; border-radius: 14px; padding: 16px 18px; display: flex; flex-direction: column; gap: 8px">
@@ -2706,14 +2707,32 @@ setShop: function () { self.setState({ pay: 'shop' }); },
 setOnline: function () { self.setState({ pay: 'shop' }); },
 shopBorder: online ? '#bfe0ee' : '#2a35b8', onlineBorder: online ? '#2a35b8' : '#bfe0ee',
 error: s.error || '', hasError: !!s.error,
-submitLabel: (online ? 'Continua con Stripe' : 'Invia ordine') + ' \u00b7 ' + total,
+submitLabel: s.loading && !online ? 'Invio dell\u2019ordine\u2026' : (online ? 'Continua con Stripe' : 'Invia ordine') + ' \u00b7 ' + total,
 stripePayLabel: s.loading ? 'Apertura di Stripe…' : 'Vai al pagamento \u00b7 ' + total,
 stripeBusy: s.loading ? 'true' : 'false',
 submit: function (e) {
 e.preventDefault();
 if (!String(self.state.nome || '').trim()) { self.setState({ error: 'Scrivi il tuo nome per il ritiro.' }); return; }
 if (String(self.state.tel || '').replace(/\D/g, '').length < 6) { self.setState({ error: 'Scrivi un numero di telefono valido: ci serve per avvisarti.' }); return; }
-self.setState({ step: online ? 'stripe' : 'done', error: '' });
+if (online) { self.setState({ step: 'stripe', error: '' }); return; }
+if (self.state.loading) return;
+var trap = document.getElementById('ord-website');
+self.setState({ loading: true, error: '' });
+fetch('/api/order', {
+method: 'POST',
+headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
+body: JSON.stringify({
+name: self.state.nome,
+phone: self.state.tel,
+pickupTime: self.state.ora,
+notes: self.state.note,
+website: trap ? trap.value : '',
+items: (self.state.cart || []).map(function (item) { return { name: item.name, qty: item.qty }; })
+})
+})
+.then(function (response) { return response.json().catch(function () { return {}; }).then(function (data) { if (!response.ok || !data.ok) throw new Error(data.error || 'Non siamo riusciti a inviare l\u2019ordine. Riprova oppure chiamaci al 352 22 70 825.'); return data; }); })
+.then(function (data) { self.setState({ step: 'done', loading: false, orderId: data.orderId || '', error: '' }); })
+.catch(function (error) { self.setState({ loading: false, error: (error && error.message && error.message !== 'Failed to fetch') ? error.message : 'Connessione assente: l\u2019ordine non \u00e8 partito. Riprova oppure chiamaci al 352 22 70 825.' }); });
 },
 confirmStripe: function () {
 if (self.state.loading) return;
@@ -2735,11 +2754,11 @@ items: (self.state.cart || []).map(function (item) { return { name: item.name, q
 .then(function (data) { if (!data.url || data.url.indexOf('https://checkout.stripe.com/') !== 0) throw new Error('Risposta di pagamento non valida.'); window.location.assign(data.url); })
 .catch(function (error) { self.setState({ loading: false, error: error.message || 'Non è stato possibile aprire Stripe. Riprova.' }); });
 },
-doneNotice: online && s.paid ? 'Pagamento di prova confermato da Stripe. Nessun denaro reale è stato addebitato.' : 'Anteprima del sito: l\u2019invio dell\u2019ordine alla pizzeria non è ancora collegato. Nessun ordine è stato inviato.',
-doneTitle: online && s.paid ? 'Pagamento test riuscito' : 'Paghi al ritiro',
-doneText: online && s.paid ? 'Stripe ha verificato il pagamento di ' + total + '. L’ordine test non viene inoltrato alla pizzeria.' : 'Il riepilogo è pronto: pagherai ' + total + ' in negozio al ritiro.',
-showModify: !(online && s.paid),
-doneGrid: online && s.paid ? 'minmax(0, 1fr)' : 'repeat(2, minmax(0, 1fr))',
+doneNotice: online && s.paid ? 'Pagamento di prova confermato da Stripe. Nessun denaro reale è stato addebitato.' : 'Ordine inviato alla pizzeria' + (s.orderId ? ' \u00b7 codice ' + s.orderId : '') + '. Se serve ti chiamiamo al numero che hai lasciato.',
+doneTitle: online && s.paid ? 'Pagamento test riuscito' : 'Grazie, ordine ricevuto!',
+doneText: online && s.paid ? 'Stripe ha verificato il pagamento di ' + total + '. L’ordine test non viene inoltrato alla pizzeria.' : 'Paghi ' + total + ' in negozio al ritiro, in Via Antonelli 2B.',
+showModify: !(online && s.paid) && !s.orderId,
+doneGrid: (online && s.paid) || s.orderId ? 'minmax(0, 1fr)' : 'repeat(2, minmax(0, 1fr))',
 backToCart: function () { self.setState({ step: 'cart' }); },
 newOrder: function () { try { sessionStorage.removeItem('pizzaMareCheckout'); } catch (_) {} self.setState({ cart: [], step: 'cart', open: false, error: '', loading: false, paid: false, paidAmount: 0, orderId: '' }); }
 };
