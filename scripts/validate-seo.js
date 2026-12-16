@@ -8,7 +8,7 @@ const robots = read('public/robots.txt');
 const sitemap = read('public/sitemap.xml');
 const manifest = JSON.parse(read('public/site.webmanifest'));
 const vercel = JSON.parse(read('vercel.json'));
-const canonical = 'https://pizza-e-mare.vercel.app/';
+const canonical = 'https://pizzaemareterni.it/';
 
 function assert(condition, message) {
   if (!condition) throw new Error(message);
