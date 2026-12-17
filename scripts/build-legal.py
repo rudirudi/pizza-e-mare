@@ -12,9 +12,11 @@ UPDATED = "16 dicembre 2026"
 
 TITOLARE = {
     "nome": "Pizza & Mare",
-    "ragione_sociale": "I Pizzai di Dejene Kidist Tefera",  # impresa individuale (dati Stripe)
-    "piva": "",
-    "indirizzo": "Via Antonelli 2B, 05100 Terni (TR)",
+    "ragione_sociale": "I Pizzai di Dejene Kidist Tefera",  # impresa individuale (visura camerale)
+    "piva": "01704780558",
+    "rea": "TR-361432",
+    "pec": "ipizzai@pec.it",
+    "indirizzo": "Via Nicola Antonelli 2/B, 05100 Terni (TR)",
     "email": "pizzamare946@gmail.com",
     "telefono": "+39 352 227 0825",
     "telefono_label": "352 22 70 825",
@@ -31,7 +33,9 @@ def titolare_block():
         lines.append(f"insegna “{e(t['nome'])}”")
     lines.append(e(t["indirizzo"]))
     if t["piva"]:
-        lines.append(f"P.IVA {e(t['piva'])}")
+        lines.append(f"P.IVA {e(t['piva'])} · REA {e(t['rea'])}")
+    if t.get("pec"):
+        lines.append(f'PEC <a href="mailto:{e(t["pec"])}">{e(t["pec"])}</a>')
     lines.append(f'Email <a href="mailto:{e(t["email"])}">{e(t["email"])}</a>')
     lines.append(f'Telefono e WhatsApp <a href="tel:{e(t["telefono"].replace(" ", ""))}">{e(t["telefono_label"])}</a>')
     return "<br>".join(lines)

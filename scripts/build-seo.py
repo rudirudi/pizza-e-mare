@@ -82,6 +82,7 @@ def build(src):
         "name": "Pizza & Mare",
         "alternateName": "Pizza e Mare Terni",
         "legalName": "I Pizzai di Dejene Kidist Tefera",
+        "vatID": "IT01704780558",
         "description": "Pizzeria da asporto a Terni con pizze da 33 cm, impasto a lenta lievitazione, fritti, primi, secondi e specialità di mare. Ordini online e ritiro in Via Antonelli 2B.",
         "url": SITE,
         "telephone": "+39 352 227 0825",
