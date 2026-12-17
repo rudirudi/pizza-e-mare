@@ -17,6 +17,8 @@ const MAX_BODY_BYTES = 32 * 1024;
 const MAX_ITEM_QUANTITY = 20;
 const MAX_TOTAL_QUANTITY = 50;
 const MAX_TOTAL_CENTS = 50000;
+const OPEN_FROM = '16:00'; // orario di ritiro: aggiornare anche index.html (footer, form, dati Google)
+const OPEN_TO = '22:00';
 
 class OrderValidationError extends Error {}
 
@@ -175,6 +177,7 @@ async function order(req, res) {
     if (name.length < 2) return sendJson(res, 400, { error: 'Scrivi il tuo nome per il ritiro.' });
     if (phone.replace(/\D/g, '').length < 6) return sendJson(res, 400, { error: 'Scrivi un numero di telefono valido: ci serve per avvisarti.' });
     if (pickupTime && !/^([01]\d|2[0-3]):[0-5]\d$/.test(pickupTime)) return sendJson(res, 400, { error: 'L’orario di ritiro non è valido.' });
+    if (pickupTime && (pickupTime < OPEN_FROM || pickupTime > OPEN_TO)) return sendJson(res, 400, { error: `Il ritiro è possibile dalle ${OPEN_FROM} alle ${OPEN_TO}.` });
 
     const { items, totalCents } = buildOrder(body.items);
     const code = orderCode();
